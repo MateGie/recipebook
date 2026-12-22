@@ -11,7 +11,8 @@ Only `site/` is deployed to your static host. Everything else stays on your comp
 | `inbox/` | Local only | Drop zone for raw phone photos. Loose images are 1-page recipes; subfolders group multi-page cookbook spreads (name a file `thumb.*` to choose its thumbnail). |
 | `archive/` | Local only | Processed originals (and detected duplicates) moved here automatically so nothing is imported twice. |
 | `failed/` | Local only | Quarantined items that failed VLM extraction or schema validation, paired with a `.error.txt` log. |
-| `ingest.py` | Local only | Single Python CLI that runs the 6-stage ingestion pipeline. |
+| `data/` | Local source | One JSON file per recipe (`data/<id>.json`), easy to inspect/edit in Git. Compiled automatically into `site/recipes.json`. |
+| `ingest.py` | Local only | Single Python CLI that runs the ingestion pipeline and compiles `site/recipes.json`. |
 | `site/` | **Published root** | Complete static PWA: `index.html`, `recipes.json`, `img/*.webp`, `icons/*.png`, `manifest.json`, and `sw.js`. |
 
 ## Quick Start
@@ -49,6 +50,12 @@ You can also configure defaults with environment variables:
 - `RECIPEBOOK_VLM_API_KEY` (default: `not-needed`)
 
 Useful flags:
+- `--build` — validate every `data/*.json` file and recompile `site/recipes.json` without calling the VLM (use after hand-editing a recipe file)
+- `--retry <id>` — find the archived photo(s) by `sourceHash`, re-run the VLM, and replace `data/<id>.json`, its thumbnail, and `site/recipes.json` in place
+- `--hint "..."` — append a correction hint to the VLM prompt (e.g. `uv run ingest.py --retry kurczak-paprykowy --hint "masło to 200 g, nie 2000 g"`)
+- `--retry-failed` — re-run everything currently quarantined in `failed/` (cleans up `.error.txt` on success, updates log in place on failure)
+- `--delete <id>` — remove `data/<id>.json` and `site/img/<id>.webp` and recompile `site/recipes.json` (repeatable)
+- `--force` — when re-dropping a photo into `inbox/`, overwrite the matching `sourceHash` recipe instead of skipping it as a duplicate
 - `--dry-run` — run discovery, normalization, extraction, and validation without writing files or moving photos
 - `--verbose` — print validated JSON on dry runs and full tracebacks on failures
 - `--thumb-max-kb 60` — target upper bound for compressed 500×500 WebP thumbnails
@@ -56,11 +63,18 @@ Useful flags:
 
 ### 3. Review & Publish
 
-1. Inspect the diff on `site/recipes.json` to catch any misread quantities or fractions:
+1. Inspect the diff on `data/` and `site/recipes.json` to catch any misread quantities or fractions:
    ```bash
-   git diff site/recipes.json
+   git diff data/ site/recipes.json
    ```
-2. Edit `site/recipes.json` directly if needed.
+2. If something looks off, either retry with a hint:
+   ```bash
+   uv run ingest.py --retry <id> --hint "popraw ilość masła na 200 g"
+   ```
+   or edit `data/<id>.json` directly and run:
+   ```bash
+   uv run ingest.py --build
+   ```
 3. Preview locally:
    ```bash
    python3 -m http.server -d site 8080

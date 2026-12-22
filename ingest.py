@@ -482,7 +482,7 @@ class InboxItem:
 
 
 def utc_now_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 def slugify_title(title: str, existing_ids: set[str], fallback_hash: str) -> str:
@@ -524,12 +524,13 @@ def move_without_overwrite(src: Path, dest_dir: Path) -> Path:
         counter += 1
 
 
+def paired_error_log_path(item_path: Path) -> Path:
+    return item_path.parent / f"{item_path.name}.error.txt"
+
+
 def write_error_log(failed_dest: Path, source_name: str, error_msg: str, raw_response: str | None = None) -> Path:
     """Write a paired plain-text error log next to the quarantined item."""
-    if failed_dest.is_dir():
-        log_path = failed_dest.parent / f"{failed_dest.name}.error.txt"
-    else:
-        log_path = failed_dest.with_name(f"{failed_dest.name}.error.txt")
+    log_path = paired_error_log_path(failed_dest)
 
     lines = [
         f"timestamp: {utc_now_iso()}",
@@ -545,16 +546,40 @@ def write_error_log(failed_dest: Path, source_name: str, error_msg: str, raw_res
     return log_path
 
 
-def load_catalog(recipes_json_path: Path) -> list[dict[str, Any]]:
-    if not recipes_json_path.exists():
+def load_data_recipes(data_dir: Path) -> list[Recipe]:
+    """Load and validate every per-recipe JSON file in data/, sorted newest-first."""
+    if not data_dir.exists():
         return []
-    raw = recipes_json_path.read_text(encoding="utf-8").strip()
-    if not raw:
-        return []
-    data = json.loads(raw)
-    if not isinstance(data, list):
-        raise ValueError(f"{recipes_json_path} must contain a JSON array")
-    return data
+
+    recipes: list[Recipe] = []
+    seen_ids: dict[str, Path] = {}
+    for path in sorted(data_dir.glob("*.json"), key=lambda p: p.name.lower()):
+        if path.name.startswith(".") or not path.is_file():
+            continue
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        recipe = Recipe.model_validate(raw)
+        if recipe.id in seen_ids:
+            raise ValueError(
+                f"Duplicate recipe id {recipe.id!r} found in {seen_ids[recipe.id].name} and {path.name}"
+            )
+        seen_ids[recipe.id] = path
+        recipes.append(recipe)
+
+    # Deterministic newest-first sort (stable tie-breaker on id ascending)
+    recipes.sort(key=lambda r: r.id)
+    recipes.sort(
+        key=lambda r: datetime.fromisoformat(r.addedAt.replace("Z", "+00:00")),
+        reverse=True,
+    )
+    return recipes
+
+
+def compile_catalog(data_dir: Path, recipes_json_path: Path) -> list[dict[str, Any]]:
+    """Compile all per-recipe data/*.json files into a single atomic site/recipes.json."""
+    recipes = load_data_recipes(data_dir)
+    compiled = [r.model_dump(mode="json") for r in recipes]
+    atomic_write_json(recipes_json_path, compiled)
+    return compiled
 
 
 def atomic_write_json(target_path: Path, data: Any) -> None:
@@ -757,15 +782,20 @@ def extract_with_vlm(
     model: str,
     api_key: str,
     timeout: float,
+    hint: str | None = None,
 ) -> tuple[dict[str, Any], str]:
     endpoint = f"{api_base.rstrip('/')}/chat/completions"
+    prompt_text = (
+        f"Extract the complete recipe from these {len(vlm_jpegs)} page image(s). "
+        f"Categories must come strictly from: {', '.join(CATEGORIES)}."
+    )
+    if hint and hint.strip():
+        prompt_text += f"\n\nUser correction hint (follow carefully): {hint.strip()}"
+
     user_content: list[dict[str, Any]] = [
         {
             "type": "text",
-            "text": (
-                f"Extract the complete recipe from these {len(vlm_jpegs)} page image(s). "
-                f"Categories must come strictly from: {', '.join(CATEGORIES)}."
-            ),
+            "text": prompt_text,
         }
     ]
     for jpeg_bytes in vlm_jpegs:
@@ -855,6 +885,20 @@ def extract_with_vlm(
 # ---------------------------------------------------------------------------
 
 
+def find_source_by_hash(search_dirs: list[Path], target_hash: str) -> InboxItem | None:
+    """Locate the raw image or multi-page folder matching a recipe's sourceHash."""
+    for directory in search_dirs:
+        if not directory.exists():
+            continue
+        for item in discover_inbox(directory):
+            try:
+                if compute_source_hash(item.image_paths) == target_hash:
+                    return item
+            except OSError:
+                continue
+    return None
+
+
 def process_inbox(
     *,
     root: Path,
@@ -865,29 +909,32 @@ def process_inbox(
     max_dim: int = 1500,
     thumb_size: int = 500,
     thumb_max_kb: int = 60,
+    force: bool = False,
+    hint: str | None = None,
+    source_dir: Path | None = None,
+    from_failed: bool = False,
     dry_run: bool = False,
     verbose: bool = False,
 ) -> dict[str, list[str]]:
     inbox_dir = root / "inbox"
     archive_dir = root / "archive"
     failed_dir = root / "failed"
+    data_dir = root / "data"
     site_dir = root / "site"
     site_img_dir = site_dir / "img"
     recipes_json_path = site_dir / "recipes.json"
 
-    catalog = load_catalog(recipes_json_path)
-    existing_hashes: set[str] = {
-        str(entry["sourceHash"]) for entry in catalog if isinstance(entry, dict) and entry.get("sourceHash")
-    }
-    existing_ids: set[str] = {
-        str(entry["id"]) for entry in catalog if isinstance(entry, dict) and entry.get("id")
-    }
+    scan_dir = source_dir if source_dir is not None else inbox_dir
 
-    items = discover_inbox(inbox_dir)
-    summary: dict[str, list[str]] = {"added": [], "skipped": [], "failed": []}
+    existing_recipes = load_data_recipes(data_dir)
+    hash_to_recipe: dict[str, Recipe] = {r.sourceHash: r for r in existing_recipes}
+    existing_ids: set[str] = {r.id for r in existing_recipes}
+
+    items = discover_inbox(scan_dir)
+    summary: dict[str, list[str]] = {"added": [], "updated": [], "skipped": [], "failed": []}
 
     if not items:
-        print(f"No recipes found in {inbox_dir}.")
+        print(f"No recipes found in {scan_dir}.")
         return summary
 
     for item in items:
@@ -897,9 +944,12 @@ def process_inbox(
 
         try:
             source_hash = compute_source_hash(item.image_paths)
-            if source_hash in existing_hashes:
-                print(f"    [skip] Duplicate detected (sourceHash={source_hash[:12]}…)")
+            existing_match = hash_to_recipe.get(source_hash)
+            if existing_match is not None and not force:
+                print(f"    [skip] Duplicate detected (id={existing_match.id}, sourceHash={source_hash[:12]}…)")
                 if not dry_run:
+                    if from_failed:
+                        paired_error_log_path(item.source_path).unlink(missing_ok=True)
                     dest = move_without_overwrite(item.source_path, archive_dir)
                     print(f"    Moved duplicate to {dest}")
                 summary["skipped"].append(item.name)
@@ -921,21 +971,30 @@ def process_inbox(
                 model=model,
                 api_key=api_key,
                 timeout=timeout,
+                hint=hint,
             )
 
             extracted = ExtractedRecipe.model_validate(parsed_json)
-            recipe_id = slugify_title(extracted.title, existing_ids, source_hash)
+            if existing_match is not None and force:
+                recipe_id = existing_match.id
+                added_at = existing_match.addedAt
+                is_update = True
+            else:
+                recipe_id = slugify_title(extracted.title, existing_ids, source_hash)
+                added_at = utc_now_iso()
+                is_update = False
 
             recipe = Recipe(
                 id=recipe_id,
                 thumbnail=f"img/{recipe_id}.webp",
                 sourceHash=source_hash,
-                addedAt=utc_now_iso(),
+                addedAt=added_at,
                 **extracted.model_dump(),
             )
 
             if dry_run:
-                print(f"    [dry-run] Valid recipe: {recipe.title!r} -> {recipe.id}")
+                action_label = "update" if is_update else "add"
+                print(f"    [dry-run] Valid recipe ({action_label}): {recipe.title!r} -> {recipe.id}")
                 if verbose:
                     print(json.dumps(recipe.model_dump(mode="json"), indent=2, ensure_ascii=False))
             else:
@@ -944,18 +1003,22 @@ def process_inbox(
                 os.replace(temp_thumb_path, final_thumb_path)
                 temp_thumb_path = None
 
-                catalog.insert(0, recipe.model_dump(mode="json"))
-                atomic_write_json(recipes_json_path, catalog)
+                data_dir.mkdir(parents=True, exist_ok=True)
+                atomic_write_json(data_dir / f"{recipe_id}.json", recipe.model_dump(mode="json"))
+                compile_catalog(data_dir, recipes_json_path)
 
+                if from_failed:
+                    paired_error_log_path(item.source_path).unlink(missing_ok=True)
                 dest = move_without_overwrite(item.source_path, archive_dir)
+                tag = "updated" if is_update else "added"
                 print(
-                    f"    [added] {recipe.title!r} ({recipe.id}) "
+                    f"    [{tag}] {recipe.title!r} ({recipe.id}) "
                     f"[{', '.join(recipe.categories)}] -> archived to {dest.name}"
                 )
 
-            existing_hashes.add(source_hash)
+            hash_to_recipe[source_hash] = recipe
             existing_ids.add(recipe_id)
-            summary["added"].append(recipe.id)
+            summary["updated" if is_update else "added"].append(recipe.id)
 
         except Exception as exc:
             if temp_thumb_path is not None:
@@ -964,24 +1027,178 @@ def process_inbox(
                 raw_vlm_text = exc.raw_response
 
             err_text = str(exc)
-            if isinstance(exc, ValidationError):
-                err_text = str(exc)
             if verbose:
                 err_text = f"{err_text}\n\n{traceback.format_exc()}"
 
             print(f"    [failed] {item.name}: {exc}", file=sys.stderr)
             if not dry_run:
-                dest = move_without_overwrite(item.source_path, failed_dir)
-                log_path = write_error_log(dest, item.name, err_text, raw_response=raw_vlm_text)
-                print(f"    Quarantined to {dest} (log: {log_path.name})", file=sys.stderr)
+                if from_failed:
+                    log_path = write_error_log(
+                        item.source_path, item.name, err_text, raw_response=raw_vlm_text
+                    )
+                    print(f"    Kept in failed/ (updated log: {log_path.name})", file=sys.stderr)
+                else:
+                    dest = move_without_overwrite(item.source_path, failed_dir)
+                    log_path = write_error_log(dest, item.name, err_text, raw_response=raw_vlm_text)
+                    print(f"    Quarantined to {dest} (log: {log_path.name})", file=sys.stderr)
             summary["failed"].append(item.name)
 
     return summary
 
 
+def retry_recipe(
+    *,
+    root: Path,
+    recipe_id: str,
+    api_base: str,
+    model: str,
+    api_key: str,
+    timeout: float = 180.0,
+    max_dim: int = 1500,
+    thumb_size: int = 500,
+    thumb_max_kb: int = 60,
+    hint: str | None = None,
+    dry_run: bool = False,
+    verbose: bool = False,
+) -> Recipe:
+    """Re-extract an existing recipe from its archived photo(s) and replace it in place."""
+    data_dir = root / "data"
+    archive_dir = root / "archive"
+    inbox_dir = root / "inbox"
+    site_dir = root / "site"
+    site_img_dir = site_dir / "img"
+    recipes_json_path = site_dir / "recipes.json"
+
+    recipe_path = data_dir / f"{recipe_id}.json"
+    if not recipe_path.exists():
+        raise FileNotFoundError(f"Recipe not found: {recipe_path}")
+
+    existing = Recipe.model_validate(json.loads(recipe_path.read_text(encoding="utf-8")))
+    source_item = find_source_by_hash([archive_dir, inbox_dir], existing.sourceHash)
+    if source_item is None:
+        raise FileNotFoundError(
+            f"Original photo(s) for {recipe_id!r} (sourceHash={existing.sourceHash[:12]}…) "
+            f"not found in archive/ or inbox/"
+        )
+
+    print(f"==> Retrying: {recipe_id} from {source_item.source_path}")
+    temp_thumb_path: Path | None = None
+    try:
+        vlm_jpegs, temp_thumb_path = prepare_images(
+            source_item,
+            site_img_dir=site_img_dir,
+            source_hash=existing.sourceHash,
+            max_dim=max_dim,
+            thumb_size=thumb_size,
+            thumb_max_kb=thumb_max_kb,
+            dry_run=dry_run,
+        )
+
+        parsed_json, _raw_text = extract_with_vlm(
+            vlm_jpegs,
+            api_base=api_base,
+            model=model,
+            api_key=api_key,
+            timeout=timeout,
+            hint=hint,
+        )
+
+        extracted = ExtractedRecipe.model_validate(parsed_json)
+        updated = Recipe(
+            id=existing.id,
+            thumbnail=f"img/{existing.id}.webp",
+            sourceHash=existing.sourceHash,
+            addedAt=existing.addedAt,
+            **extracted.model_dump(),
+        )
+
+        if dry_run:
+            print(f"    [dry-run] Valid replacement for {updated.id}: {updated.title!r}")
+            if verbose:
+                print(json.dumps(updated.model_dump(mode="json"), indent=2, ensure_ascii=False))
+        else:
+            assert temp_thumb_path is not None
+            final_thumb_path = site_img_dir / f"{updated.id}.webp"
+            os.replace(temp_thumb_path, final_thumb_path)
+            temp_thumb_path = None
+
+            atomic_write_json(recipe_path, updated.model_dump(mode="json"))
+            compile_catalog(data_dir, recipes_json_path)
+            print(f"    [updated] {updated.title!r} ({updated.id}) [{', '.join(updated.categories)}]")
+
+        return updated
+    except BaseException:
+        if temp_thumb_path is not None:
+            temp_thumb_path.unlink(missing_ok=True)
+        raise
+
+
+def delete_recipes(*, root: Path, recipe_ids: list[str], dry_run: bool = False) -> list[str]:
+    """Delete recipe JSON(s) from data/, remove thumbnail(s), and recompile site/recipes.json."""
+    data_dir = root / "data"
+    site_dir = root / "site"
+    site_img_dir = site_dir / "img"
+    recipes_json_path = site_dir / "recipes.json"
+
+    unique_ids = list(dict.fromkeys(recipe_ids))
+    missing = [rid for rid in unique_ids if not (data_dir / f"{rid}.json").exists()]
+    if missing:
+        raise FileNotFoundError(f"Recipe(s) not found in data/: {', '.join(missing)}")
+
+    if dry_run:
+        for rid in unique_ids:
+            print(f"[dry-run] Would delete data/{rid}.json and site/img/{rid}.webp")
+        return unique_ids
+
+    for rid in unique_ids:
+        (data_dir / f"{rid}.json").unlink()
+        (site_img_dir / f"{rid}.webp").unlink(missing_ok=True)
+        print(f"[deleted] {rid}")
+
+    compile_catalog(data_dir, recipes_json_path)
+    return unique_ids
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Ingest recipe photos from inbox/ into site/ using a local OpenAI-compatible VLM."
+        description=(
+            "Ingest recipe photos into per-recipe data/<id>.json files and compile "
+            "site/recipes.json using a local OpenAI-compatible VLM."
+        )
+    )
+    action_group = parser.add_mutually_exclusive_group()
+    action_group.add_argument(
+        "--build",
+        action="store_true",
+        help="Validate data/*.json and recompile site/recipes.json without calling the VLM",
+    )
+    action_group.add_argument(
+        "--retry",
+        metavar="RECIPE_ID",
+        help="Re-extract an existing recipe from its archived photo(s) and replace it in place",
+    )
+    action_group.add_argument(
+        "--delete",
+        dest="delete_ids",
+        action="append",
+        metavar="RECIPE_ID",
+        help="Delete a recipe from data/, remove its thumbnail, and recompile site/recipes.json (repeatable)",
+    )
+    action_group.add_argument(
+        "--retry-failed",
+        action="store_true",
+        help="Retry all quarantined items currently in failed/",
+    )
+
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Re-extract and overwrite recipes matching an existing sourceHash instead of skipping",
+    )
+    parser.add_argument(
+        "--hint",
+        default=None,
+        help="Optional correction hint appended to the VLM prompt (e.g. 'masło to 200 g, nie 2000 g')",
     )
     parser.add_argument(
         "--api-base",
@@ -1008,7 +1225,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--root",
         type=Path,
         default=Path(__file__).resolve().parent,
-        help="Project root containing inbox/, archive/, failed/, and site/",
+        help="Project root containing inbox/, archive/, failed/, data/, and site/",
     )
     parser.add_argument(
         "--max-dim",
@@ -1044,28 +1261,96 @@ def build_arg_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
+    root = args.root.resolve()
 
-    summary = process_inbox(
-        root=args.root.resolve(),
-        api_base=args.api_base,
-        model=args.model,
-        api_key=args.api_key,
-        timeout=args.timeout,
-        max_dim=args.max_dim,
-        thumb_size=args.thumb_size,
-        thumb_max_kb=args.thumb_max_kb,
-        dry_run=args.dry_run,
-        verbose=args.verbose,
-    )
+    if args.build:
+        data_dir = root / "data"
+        recipes_json_path = root / "site" / "recipes.json"
+        if args.dry_run:
+            recipes = load_data_recipes(data_dir)
+            print(f"[dry-run] Validated {len(recipes)} recipe(s) in {data_dir}")
+        else:
+            compiled = compile_catalog(data_dir, recipes_json_path)
+            print(f"Compiled {len(compiled)} recipe(s) from data/ -> site/recipes.json")
+        return 0
+
+    if args.delete_ids:
+        try:
+            delete_recipes(root=root, recipe_ids=args.delete_ids, dry_run=args.dry_run)
+        except Exception as exc:
+            print(f"[error] {exc}", file=sys.stderr)
+            return 1
+        if not args.dry_run:
+            print("\nNext steps: review `git diff data/ site/recipes.json` and publish `site/` to your static host.")
+        return 0
+
+    if args.retry:
+        try:
+            retry_recipe(
+                root=root,
+                recipe_id=args.retry,
+                api_base=args.api_base,
+                model=args.model,
+                api_key=args.api_key,
+                timeout=args.timeout,
+                max_dim=args.max_dim,
+                thumb_size=args.thumb_size,
+                thumb_max_kb=args.thumb_max_kb,
+                hint=args.hint,
+                dry_run=args.dry_run,
+                verbose=args.verbose,
+            )
+        except Exception as exc:
+            print(f"[failed] Retry {args.retry}: {exc}", file=sys.stderr)
+            if args.verbose:
+                print(traceback.format_exc(), file=sys.stderr)
+            return 1
+        if not args.dry_run:
+            print("\nNext steps: review `git diff data/ site/recipes.json` and publish `site/` to your static host.")
+        return 0
+
+    if args.retry_failed:
+        summary = process_inbox(
+            root=root,
+            api_base=args.api_base,
+            model=args.model,
+            api_key=args.api_key,
+            timeout=args.timeout,
+            max_dim=args.max_dim,
+            thumb_size=args.thumb_size,
+            thumb_max_kb=args.thumb_max_kb,
+            force=args.force,
+            hint=args.hint,
+            source_dir=root / "failed",
+            from_failed=True,
+            dry_run=args.dry_run,
+            verbose=args.verbose,
+        )
+    else:
+        summary = process_inbox(
+            root=root,
+            api_base=args.api_base,
+            model=args.model,
+            api_key=args.api_key,
+            timeout=args.timeout,
+            max_dim=args.max_dim,
+            thumb_size=args.thumb_size,
+            thumb_max_kb=args.thumb_max_kb,
+            force=args.force,
+            hint=args.hint,
+            dry_run=args.dry_run,
+            verbose=args.verbose,
+        )
 
     print(
         "\n--- Summary ---\n"
         f"Added:   {len(summary['added'])}\n"
+        f"Updated: {len(summary['updated'])}\n"
         f"Skipped: {len(summary['skipped'])}\n"
         f"Failed:  {len(summary['failed'])}"
     )
-    if summary["added"] and not args.dry_run:
-        print("\nNext steps: review `git diff site/recipes.json` and publish `site/` to your static host.")
+    if (summary["added"] or summary["updated"]) and not args.dry_run:
+        print("\nNext steps: review `git diff data/ site/recipes.json` and publish `site/` to your static host.")
 
     return 1 if summary["failed"] else 0
 

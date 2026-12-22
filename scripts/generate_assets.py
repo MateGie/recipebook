@@ -14,8 +14,9 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from ingest import Recipe, atomic_write_json  # noqa: E402
+from ingest import Recipe, atomic_write_json, compile_catalog  # noqa: E402
 
+DATA_DIR = ROOT / "data"
 SITE_DIR = ROOT / "site"
 ICONS_DIR = SITE_DIR / "icons"
 IMG_DIR = SITE_DIR / "img"
@@ -729,9 +730,15 @@ def main() -> None:
         print(f"Generated {out.relative_to(ROOT)} (500x500, {size_bytes} bytes)")
 
     recipes = build_sample_recipes()
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    for recipe in recipes:
+        recipe_path = DATA_DIR / f"{recipe['id']}.json"
+        atomic_write_json(recipe_path, recipe)
+        print(f"Wrote {recipe_path.relative_to(ROOT)}")
+
     recipes_path = SITE_DIR / "recipes.json"
-    atomic_write_json(recipes_path, recipes)
-    print(f"Wrote {recipes_path.relative_to(ROOT)} ({len(recipes)} recipes)")
+    compiled = compile_catalog(DATA_DIR, recipes_path)
+    print(f"Compiled {recipes_path.relative_to(ROOT)} ({len(compiled)} recipes)")
 
 
 if __name__ == "__main__":

@@ -218,7 +218,7 @@ def test_webp_thumbnail_strictly_under_60kb_even_for_noise(tmp_path: Path) -> No
 
 
 def _setup_workspace(tmp_path: Path) -> None:
-    for sub in ("inbox", "archive", "failed", "site/img"):
+    for sub in ("inbox", "archive", "failed", "data", "site/img"):
         (tmp_path / sub).mkdir(parents=True, exist_ok=True)
     (tmp_path / "site" / "recipes.json").write_text("[]\n", encoding="utf-8")
 
@@ -235,15 +235,19 @@ def test_pipeline_happy_path_and_duplicate_skip(tmp_path: Path) -> None:
         summary = ingest.process_inbox(
             root=tmp_path, api_base=api_base, model="test-model", api_key="k"
         )
-        assert summary == {"added": ["lemon-pasta"], "skipped": [], "failed": []}
+        assert summary == {"added": ["lemon-pasta"], "updated": [], "skipped": [], "failed": []}
         assert len(recorded) == 1
         assert recorded[0]["response_format"]["type"] == "json_schema"
         assert recorded[0]["response_format"]["json_schema"]["strict"] is True
 
+        per_recipe_path = tmp_path / "data" / "lemon-pasta.json"
+        assert per_recipe_path.exists()
+        per_recipe = json.loads(per_recipe_path.read_text(encoding="utf-8"))
+        assert per_recipe["id"] == "lemon-pasta"
+        assert per_recipe["sourceHash"] == expected_hash
+
         catalog = json.loads((tmp_path / "site" / "recipes.json").read_text(encoding="utf-8"))
-        assert len(catalog) == 1
-        assert catalog[0]["id"] == "lemon-pasta"
-        assert catalog[0]["sourceHash"] == expected_hash
+        assert catalog == [per_recipe]
         assert (tmp_path / "site" / "img" / "lemon-pasta.webp").exists()
         assert (tmp_path / "archive" / "lemon_pasta.jpg").exists()
 
@@ -252,7 +256,7 @@ def test_pipeline_happy_path_and_duplicate_skip(tmp_path: Path) -> None:
         summary2 = ingest.process_inbox(
             root=tmp_path, api_base=api_base, model="test-model", api_key="k"
         )
-        assert summary2 == {"added": [], "skipped": ["lemon_pasta_copy"], "failed": []}
+        assert summary2 == {"added": [], "updated": [], "skipped": ["lemon_pasta_copy"], "failed": []}
         assert len(recorded) == 1  # No extra VLM request
         assert (tmp_path / "archive" / "lemon_pasta_copy.jpg").exists()
     finally:
@@ -273,7 +277,7 @@ def test_pipeline_json_schema_fallback_to_json_object(tmp_path: Path) -> None:
         summary = ingest.process_inbox(
             root=tmp_path, api_base=api_base, model="test-model", api_key="k"
         )
-        assert summary == {"added": ["garlic-soup"], "skipped": [], "failed": []}
+        assert summary == {"added": ["garlic-soup"], "updated": [], "skipped": [], "failed": []}
         assert len(recorded) == 2
         assert recorded[0]["response_format"]["type"] == "json_schema"
         assert recorded[1]["response_format"]["type"] == "json_object"
@@ -299,6 +303,7 @@ def test_pipeline_quarantines_invalid_and_continues_batch(tmp_path: Path) -> Non
             root=tmp_path, api_base=api_base, model="test-model", api_key="k"
         )
         assert summary["added"] == ["good-salad"]
+        assert summary["updated"] == []
         assert summary["skipped"] == []
         assert summary["failed"] == ["01_bad_category", "02_bad_json"]
 
@@ -317,24 +322,225 @@ def test_pipeline_quarantines_invalid_and_continues_batch(tmp_path: Path) -> Non
         server.shutdown()
 
 
+def test_build_compiles_hand_edited_data_files_newest_first(tmp_path: Path) -> None:
+    _setup_workspace(tmp_path)
+    older = ingest.Recipe(
+        id="older-soup",
+        thumbnail="img/older-soup.webp",
+        sourceHash="a" * 64,
+        addedAt="2026-12-01T10:00:00Z",
+        **_make_valid_vlm_recipe("Older Soup", ["Zupy"]),
+    )
+    newer = ingest.Recipe(
+        id="newer-salad",
+        thumbnail="img/newer-salad.webp",
+        sourceHash="b" * 64,
+        addedAt="2026-12-10T10:00:00Z",
+        **_make_valid_vlm_recipe("Newer Salad", ["Sałatki"]),
+    )
+    ingest.atomic_write_json(tmp_path / "data" / "older-soup.json", older.model_dump(mode="json"))
+    ingest.atomic_write_json(tmp_path / "data" / "newer-salad.json", newer.model_dump(mode="json"))
+
+    # Simulate hand edit to older recipe
+    edited = older.model_dump(mode="json")
+    edited["title"] = "Updated Older Soup"
+    ingest.atomic_write_json(tmp_path / "data" / "older-soup.json", edited)
+
+    rc = ingest.main(["--root", str(tmp_path), "--build"])
+    assert rc == 0
+
+    catalog = json.loads((tmp_path / "site" / "recipes.json").read_text(encoding="utf-8"))
+    assert [r["id"] for r in catalog] == ["newer-salad", "older-soup"]
+    assert catalog[1]["title"] == "Updated Older Soup"
+
+
+def test_force_overwrites_duplicate_in_place(tmp_path: Path) -> None:
+    _setup_workspace(tmp_path)
+    _make_image(tmp_path / "inbox" / "pasta.jpg")
+
+    v1 = _make_valid_vlm_recipe("Lemon Pasta")
+    v2 = _make_valid_vlm_recipe("Lemon Pasta v2", ["Obiad i kolacja"])
+    v2["ingredients"][0]["amount"] = 300
+
+    server, api_base, _ = _start_mock_vlm_server(
+        [(200, _chat_completion(v1)), (200, _chat_completion(v2))]
+    )
+    try:
+        s1 = ingest.process_inbox(root=tmp_path, api_base=api_base, model="m", api_key="k")
+        assert s1["added"] == ["lemon-pasta"]
+        original_added_at = json.loads(
+            (tmp_path / "data" / "lemon-pasta.json").read_text(encoding="utf-8")
+        )["addedAt"]
+
+        # Re-drop exact same photo with --force
+        _make_image(tmp_path / "inbox" / "pasta_retry.jpg")
+        s2 = ingest.process_inbox(
+            root=tmp_path, api_base=api_base, model="m", api_key="k", force=True
+        )
+        assert s2 == {"added": [], "updated": ["lemon-pasta"], "skipped": [], "failed": []}
+
+        updated = json.loads((tmp_path / "data" / "lemon-pasta.json").read_text(encoding="utf-8"))
+        assert updated["id"] == "lemon-pasta"
+        assert updated["addedAt"] == original_added_at
+        assert updated["title"] == "Lemon Pasta v2"
+        assert updated["ingredients"][0]["amount"] == 300
+
+        catalog = json.loads((tmp_path / "site" / "recipes.json").read_text(encoding="utf-8"))
+        assert len(catalog) == 1
+        assert catalog[0]["title"] == "Lemon Pasta v2"
+        assert (tmp_path / "archive" / "pasta_retry.jpg").exists()
+    finally:
+        server.shutdown()
+
+
+def test_retry_with_hint_and_safe_failure_preserves_existing(tmp_path: Path) -> None:
+    _setup_workspace(tmp_path)
+    _make_image(tmp_path / "inbox" / "cookies.jpg")
+
+    initial = _make_valid_vlm_recipe("Cookies", ["Wypieki"])
+    corrected = _make_valid_vlm_recipe("Brown Butter Cookies", ["Wypieki", "Desery"])
+    corrected["ingredients"][0]["amount"] = 200
+
+    server, api_base, recorded = _start_mock_vlm_server(
+        [
+            (200, _chat_completion(initial)),
+            (200, _chat_completion(corrected)),
+            (200, _chat_completion("broken json on retry")),
+        ]
+    )
+    try:
+        ingest.process_inbox(root=tmp_path, api_base=api_base, model="m", api_key="k")
+        orig = json.loads((tmp_path / "data" / "cookies.json").read_text(encoding="utf-8"))
+
+        # Retry succeeds using archived photo and passes hint into prompt
+        retried = ingest.retry_recipe(
+            root=tmp_path,
+            recipe_id="cookies",
+            api_base=api_base,
+            model="m",
+            api_key="k",
+            hint="masło to 200 g, nie 225 g",
+        )
+        assert retried.id == "cookies"
+        assert retried.addedAt == orig["addedAt"]
+        assert retried.title == "Brown Butter Cookies"
+        assert retried.ingredients[0].amount == 200
+
+        prompt_text = recorded[1]["messages"][1]["content"][0]["text"]
+        assert "masło to 200 g, nie 225 g" in prompt_text
+
+        saved_after_ok = (tmp_path / "data" / "cookies.json").read_text(encoding="utf-8")
+        catalog_after_ok = (tmp_path / "site" / "recipes.json").read_text(encoding="utf-8")
+
+        # Failing retry must leave existing data/<id>.json and site/recipes.json untouched
+        with pytest.raises(ingest.VLMExtractionError):
+            ingest.retry_recipe(
+                root=tmp_path, recipe_id="cookies", api_base=api_base, model="m", api_key="k"
+            )
+        assert (tmp_path / "data" / "cookies.json").read_text(encoding="utf-8") == saved_after_ok
+        assert (tmp_path / "site" / "recipes.json").read_text(encoding="utf-8") == catalog_after_ok
+        assert list((tmp_path / "site" / "img").glob(".tmp-*.webp")) == []
+    finally:
+        server.shutdown()
+
+
+def test_delete_recipes_removes_json_thumb_and_recompiles(tmp_path: Path) -> None:
+    _setup_workspace(tmp_path)
+    r1 = ingest.Recipe(
+        id="first",
+        thumbnail="img/first.webp",
+        sourceHash="1" * 64,
+        addedAt="2026-12-01T00:00:00Z",
+        **_make_valid_vlm_recipe("First"),
+    )
+    r2 = ingest.Recipe(
+        id="second",
+        thumbnail="img/second.webp",
+        sourceHash="2" * 64,
+        addedAt="2026-12-02T00:00:00Z",
+        **_make_valid_vlm_recipe("Second"),
+    )
+    ingest.atomic_write_json(tmp_path / "data" / "first.json", r1.model_dump(mode="json"))
+    ingest.atomic_write_json(tmp_path / "data" / "second.json", r2.model_dump(mode="json"))
+    (tmp_path / "site" / "img" / "first.webp").write_bytes(b"fake1")
+    (tmp_path / "site" / "img" / "second.webp").write_bytes(b"fake2")
+    ingest.compile_catalog(tmp_path / "data", tmp_path / "site" / "recipes.json")
+
+    # Unknown ID fails atomically before deleting anything
+    with pytest.raises(FileNotFoundError):
+        ingest.delete_recipes(root=tmp_path, recipe_ids=["first", "missing"])
+    assert (tmp_path / "data" / "first.json").exists()
+
+    deleted = ingest.delete_recipes(root=tmp_path, recipe_ids=["first"])
+    assert deleted == ["first"]
+    assert not (tmp_path / "data" / "first.json").exists()
+    assert not (tmp_path / "site" / "img" / "first.webp").exists()
+    assert (tmp_path / "data" / "second.json").exists()
+    catalog = json.loads((tmp_path / "site" / "recipes.json").read_text(encoding="utf-8"))
+    assert [r["id"] for r in catalog] == ["second"]
+
+
+def test_retry_failed_moves_success_and_keeps_failure_in_place(tmp_path: Path) -> None:
+    _setup_workspace(tmp_path)
+    _make_image(tmp_path / "failed" / "fixed.jpg", color=(10, 20, 30))
+    (tmp_path / "failed" / "fixed.jpg.error.txt").write_text("old error\n", encoding="utf-8")
+    _make_image(tmp_path / "failed" / "still_bad.jpg", color=(40, 50, 60))
+    (tmp_path / "failed" / "still_bad.jpg.error.txt").write_text("old error 2\n", encoding="utf-8")
+
+    server, api_base, _ = _start_mock_vlm_server(
+        [
+            (200, _chat_completion(_make_valid_vlm_recipe("Recovered Soup", ["Zupy"]))),
+            (200, _chat_completion("still broken json")),
+        ]
+    )
+    try:
+        summary = ingest.process_inbox(
+            root=tmp_path,
+            api_base=api_base,
+            model="m",
+            api_key="k",
+            source_dir=tmp_path / "failed",
+            from_failed=True,
+        )
+        assert summary == {"added": ["recovered-soup"], "updated": [], "skipped": [], "failed": ["still_bad"]}
+
+        # Recovered item moved to archive/ and old .error.txt deleted
+        assert (tmp_path / "archive" / "fixed.jpg").exists()
+        assert not (tmp_path / "failed" / "fixed.jpg").exists()
+        assert not (tmp_path / "failed" / "fixed.jpg.error.txt").exists()
+        assert (tmp_path / "data" / "recovered-soup.json").exists()
+
+        # Still-failing item kept in place with NO -2 duplicate and updated error log
+        assert (tmp_path / "failed" / "still_bad.jpg").exists()
+        assert not (tmp_path / "failed" / "still_bad-2.jpg").exists()
+        updated_log = (tmp_path / "failed" / "still_bad.jpg.error.txt").read_text(encoding="utf-8")
+        assert "still broken json" in updated_log
+    finally:
+        server.shutdown()
+
+
 # ---------------------------------------------------------------------------
 # Committed Starter Catalog Contract Check
 # ---------------------------------------------------------------------------
 
 
-def test_committed_site_recipes_json_valid_and_thumbnails_exist() -> None:
+def test_committed_data_matches_site_recipes_json_and_thumbnails_exist() -> None:
     root = Path(__file__).resolve().parent.parent
+    data_dir = root / "data"
     site_dir = root / "site"
     recipes_path = site_dir / "recipes.json"
+    assert data_dir.exists()
     assert recipes_path.exists()
 
+    data_recipes = ingest.load_data_recipes(data_dir)
+    assert len(data_recipes) >= 1
+
     raw = json.loads(recipes_path.read_text(encoding="utf-8"))
-    assert isinstance(raw, list) and len(raw) >= 1
+    assert raw == [r.model_dump(mode="json") for r in data_recipes]
 
     seen_ids: set[str] = set()
     seen_hashes: set[str] = set()
-    for entry in raw:
-        recipe = ingest.Recipe.model_validate(entry)
+    for recipe in data_recipes:
         assert recipe.id not in seen_ids
         assert recipe.sourceHash not in seen_hashes
         seen_ids.add(recipe.id)

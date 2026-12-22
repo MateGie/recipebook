@@ -1,0 +1,123 @@
+{
+  "title": "Kurczak paprykowy z kluskami",
+  "categories": [
+    "Obiad i kolacja"
+  ],
+  "servings": 4,
+  "prepMinutes": 15,
+  "cookMinutes": 45,
+  "ingredients": [
+    {
+      "amount": 1,
+      "unit": "kg",
+      "item": "udek z kurczaka",
+      "notes": "ze skórą i kością, posolonych",
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 2,
+      "unit": "szt.",
+      "item": "cebule",
+      "notes": "drobno posiekane",
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 2,
+      "unit": "ząbki",
+      "item": "czosnku",
+      "notes": "przeciśnięte przez praskę",
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 30,
+      "unit": "g",
+      "item": "masła klarowanego lub oleju",
+      "notes": null,
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 20,
+      "unit": "g",
+      "item": "słodkiej papryki mielonej",
+      "notes": "najlepiej węgierskiej",
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 1,
+      "unit": "szt.",
+      "item": "papryka czerwona",
+      "notes": "pokrojona w kostkę",
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 1,
+      "unit": "szt.",
+      "item": "pomidor",
+      "notes": "sparzony, obrany i pokrojony w kostkę",
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 250,
+      "unit": "ml",
+      "item": "bulionu drobiowego",
+      "notes": null,
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 200,
+      "unit": "g",
+      "item": "śmietany 18%",
+      "notes": "w temperaturze pokojowej",
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 20,
+      "unit": "g",
+      "item": "mąki pszennej",
+      "notes": "do zagęszczenia sosu",
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 1,
+      "unit": "pęczek",
+      "item": "natki pietruszki",
+      "notes": "do podania",
+      "originalAmount": null,
+      "originalUnit": null
+    }
+  ],
+  "steps": [
+    {
+      "text": "W szerokim garnku rozgrzej tłuszcz i na małym ogniu zeszklij drobno posiekaną cebulę ze szczyptą soli, często mieszając."
+    },
+    {
+      "text": "Dodaj czosnek, pokrojoną paprykę i pomidora. Duś razem, aż warzywa zmiękną i utworzą gęstą bazę."
+    },
+    {
+      "text": "Zdejmij garnek z ognia, wsyp słodką paprykę i dokładnie wymieszaj, żeby się nie przypaliła. Natychmiast wlej część bulionu."
+    },
+    {
+      "text": "Włóż posolone udka kurczaka, dolej resztę bulionu, przykryj i duś na małym ogniu do pełnej miękkości mięsa."
+    },
+    {
+      "text": "Wyjmij mięso na talerz. Śmietanę wymieszaj z mąką na gładko, zahartuj kilkoma łyżkami gorącego sosu, wlej do garnka i zagotuj, aż sos zgęstnieje."
+    },
+    {
+      "text": "Włóż kurczaka z powrotem do sosu, posyp świeżą natką pietruszki i podawaj na gorąco z kluskami kładzionymi."
+    }
+  ],
+  "id": "kurczak-paprykowy",
+  "thumbnail": "img/kurczak-paprykowy.webp",
+  "sourceHash": "ebed6ccc433be54f78ca2eea84fa718e4898a791b13d4a25d3b5b01b552db72d",
+  "addedAt": "2026-12-18T12:15:00Z"
+}

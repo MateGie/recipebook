@@ -6,9 +6,10 @@ archive/*
 failed/*
 !failed/.gitkeep
 
-# Temporary thumbnails during ingestion
+# Temporary thumbnails and atomic-write files
 site/img/.tmp-*.webp
 site/.recipes.*.tmp
+data/.*.tmp
 
 # Python & tooling
 .venv/

@@ -1,0 +1,98 @@
+{
+  "title": "Krem z pieczonych pomidorów z bazylią",
+  "categories": [
+    "Zupy",
+    "Wegetariańskie",
+    "Szybkie"
+  ],
+  "servings": 4,
+  "prepMinutes": 10,
+  "cookMinutes": 25,
+  "ingredients": [
+    {
+      "amount": 900,
+      "unit": "g",
+      "item": "pomidorów śliwkowych",
+      "notes": "przekrojonych na pół",
+      "originalAmount": 2,
+      "originalUnit": "lb"
+    },
+    {
+      "amount": 1,
+      "unit": "szt.",
+      "item": "średnia cebula żółta",
+      "notes": "pokrojona w ćwiartki",
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 4,
+      "unit": "ząbki",
+      "item": "czosnku",
+      "notes": "w łupinach",
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 45,
+      "unit": "ml",
+      "item": "oliwy z oliwek extra virgin",
+      "notes": "plus trochę do skropienia",
+      "originalAmount": 3,
+      "originalUnit": "tbsp"
+    },
+    {
+      "amount": 480,
+      "unit": "ml",
+      "item": "bulionu warzywnego",
+      "notes": null,
+      "originalAmount": 2,
+      "originalUnit": "cup"
+    },
+    {
+      "amount": 15,
+      "unit": "g",
+      "item": "świeżych liści bazylii",
+      "notes": "luźno ułożonych",
+      "originalAmount": 0.5,
+      "originalUnit": "cup"
+    },
+    {
+      "amount": 60,
+      "unit": "ml",
+      "item": "śmietanki 30%",
+      "notes": "opcjonalnie do podania",
+      "originalAmount": 0.25,
+      "originalUnit": "cup"
+    },
+    {
+      "amount": 5,
+      "unit": "g",
+      "item": "soli morskiej",
+      "notes": "oraz świeżo mielony czarny pieprz",
+      "originalAmount": 1,
+      "originalUnit": "tsp"
+    }
+  ],
+  "steps": [
+    {
+      "text": "Rozgrzej piekarnik do 200°C (400°F). Na blasze wymieszaj połówki pomidorów, ćwiartki cebuli i ząbki czosnku z oliwą, solą i pieprzem."
+    },
+    {
+      "text": "Piecz, aż brzegi pomidorów lekko się skarmelizują, a cebula będzie miękka."
+    },
+    {
+      "text": "Wyciśnij upieczony czosnek z łupin i przełóż wszystkie warzywa razem z sokiem z blachy do blendera. Dodaj bulion warzywny oraz świeżą bazylię."
+    },
+    {
+      "text": "Zblenduj na idealnie gładki krem, a następnie podgrzej delikatnie w garnku i dopraw do smaku."
+    },
+    {
+      "text": "Nalej do ciepłych misek, wykończ kleksem śmietanki lub odrobiną oliwy i podawaj z chrupiącymi grzankami."
+    }
+  ],
+  "id": "krem-z-pieczonych-pomidorow",
+  "thumbnail": "img/krem-z-pieczonych-pomidorow.webp",
+  "sourceHash": "ee187c5c1550078332d1a4b62f132ce76c3e9e97ad2f3859b894895369b527d4",
+  "addedAt": "2026-12-15T19:00:00Z"
+}

@@ -1,0 +1,108 @@
+{
+  "title": "Brown Butter Chocolate Chip Cookies",
+  "categories": [
+    "Wypieki",
+    "Desery"
+  ],
+  "servings": 24,
+  "prepMinutes": 20,
+  "cookMinutes": 12,
+  "ingredients": [
+    {
+      "amount": 225,
+      "unit": "g",
+      "item": "unsalted butter",
+      "notes": "cut into pieces",
+      "originalAmount": 1,
+      "originalUnit": "cup"
+    },
+    {
+      "amount": 200,
+      "unit": "g",
+      "item": "dark brown sugar",
+      "notes": "packed",
+      "originalAmount": 1,
+      "originalUnit": "cup"
+    },
+    {
+      "amount": 100,
+      "unit": "g",
+      "item": "granulated sugar",
+      "notes": null,
+      "originalAmount": 0.5,
+      "originalUnit": "cup"
+    },
+    {
+      "amount": 2,
+      "unit": "",
+      "item": "large eggs",
+      "notes": "room temperature",
+      "originalAmount": null,
+      "originalUnit": null
+    },
+    {
+      "amount": 10,
+      "unit": "ml",
+      "item": "vanilla extract",
+      "notes": null,
+      "originalAmount": 2,
+      "originalUnit": "tsp"
+    },
+    {
+      "amount": 280,
+      "unit": "g",
+      "item": "all-purpose flour",
+      "notes": "spooned and leveled",
+      "originalAmount": 2.25,
+      "originalUnit": "cup"
+    },
+    {
+      "amount": 5,
+      "unit": "g",
+      "item": "baking soda",
+      "notes": null,
+      "originalAmount": 1,
+      "originalUnit": "tsp"
+    },
+    {
+      "amount": 4,
+      "unit": "g",
+      "item": "kosher salt",
+      "notes": "plus flaky salt for topping",
+      "originalAmount": 0.75,
+      "originalUnit": "tsp"
+    },
+    {
+      "amount": 285,
+      "unit": "g",
+      "item": "dark chocolate chunks",
+      "notes": "roughly chopped, 60-70% cacao",
+      "originalAmount": 10,
+      "originalUnit": "oz"
+    }
+  ],
+  "steps": [
+    {
+      "text": "Melt the butter in a light-colored saucepan over medium heat, swirling occasionally, until it foams and smells nutty with deep amber milk solids."
+    },
+    {
+      "text": "Transfer the brown butter to a large heatproof bowl and let it cool slightly until warm rather than hot."
+    },
+    {
+      "text": "Whisk in the brown sugar and granulated sugar until glossy, then whisk in the eggs one at a time followed by the vanilla extract."
+    },
+    {
+      "text": "Fold in the flour, baking soda, and salt until a few streaks remain, then fold in the chocolate chunks. Chill the dough if you prefer thicker cookies."
+    },
+    {
+      "text": "Preheat the oven to 175°C (350°F) and line two baking sheets with parchment paper. Scoop 3-tablespoon mounds spaced 5 cm apart."
+    },
+    {
+      "text": "Bake until the edges are crisp and golden brown while the centers look slightly soft. Finish immediately with flaky sea salt."
+    }
+  ],
+  "id": "brown-butter-chocolate-chip-cookies",
+  "thumbnail": "img/brown-butter-chocolate-chip-cookies.webp",
+  "sourceHash": "822c90321a3ce86e58c25e07b6aafd57ce8c2f46e75a54cb70668c7499a752e3",
+  "addedAt": "2026-12-20T18:30:00Z"
+}
