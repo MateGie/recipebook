@@ -500,7 +500,7 @@ def build_sample_recipes() -> list[dict]:
                     "text": "Fold in the flour, baking soda, and salt until a few streaks remain, then fold in the chocolate chunks. Chill the dough if you prefer thicker cookies.",
                 },
                 {
-                    "text": "Preheat the oven to 175°C (350°F) and line two baking sheets with parchment paper. Scoop 3-tablespoon mounds spaced 5 cm apart.",
+                    "text": "Preheat the oven to 175°C and line two baking sheets with parchment paper. Scoop 3-tablespoon mounds spaced 5 cm apart.",
                 },
                 {
                     "text": "Bake until the edges are crisp and golden brown while the centers look slightly soft. Finish immediately with flaky sea salt.",
@@ -701,7 +701,7 @@ def build_sample_recipes() -> list[dict]:
             ],
             steps=[
                 {
-                    "text": "Rozgrzej piekarnik do 200°C (400°F). Na blasze wymieszaj połówki pomidorów, ćwiartki cebuli i ząbki czosnku z oliwą, solą i pieprzem.",
+                    "text": "Rozgrzej piekarnik do 200°C. Na blasze wymieszaj połówki pomidorów, ćwiartki cebuli i ząbki czosnku z oliwą, solą i pieprzem.",
                 },
                 {
                     "text": "Piecz, aż brzegi pomidorów lekko się skarmelizują, a cebula będzie miękka.",

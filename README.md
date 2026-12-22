@@ -87,7 +87,7 @@ Every recipe in `site/recipes.json` is strictly validated against Pydantic model
 
 - **Fixed Categories** (1 to 3 per recipe, Polish taxonomy): `Śniadania`, `Obiad i kolacja`, `Wypieki`, `Desery`, `Zupy`, `Sałatki`, `Dodatki`, `Przekąski`, `Szybkie`, `Wegetariańskie`.
 - **Original Language + Dual Units**: Recipes stay in their original language. Quantities are standardized to metric (`g`, `kg`, `ml`, `l`), while converted non-metric quantities remain visible (and scale live!) via `originalAmount` / `originalUnit`.
-- **Temperatures**: Fahrenheit oven/cooking temperatures in steps are formatted as `°C (°F)`.
+- **Temperatures**: All oven and cooking temperatures in steps are stored strictly in Celsius (`°C`).
 - **Optional Part Grouping**: Ingredients and steps support an optional `group` label (e.g. `Na ciasto`, `Do dekoracji`, `Pieczenie`) when a recipe is split into components. Ungrouped recipes stay flat; generic labels like `Składniki` or `Przygotowanie` are stripped automatically.
 - **Deduplication**: `sourceHash` stores the SHA-256 of raw input bytes so re-dropping the same photo skips extraction and archives it.
 
