@@ -3,6 +3,7 @@
   "short_name": "Przepisy",
   "lang": "pl",
   "description": "Osobista książka kucharska offline z lokalnym importem ze zdjęć.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
