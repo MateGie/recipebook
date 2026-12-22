@@ -14,6 +14,7 @@
         "unit": "g",
         "item": "unsalted butter",
         "notes": "cut into pieces",
+        "group": null,
         "originalAmount": 1,
         "originalUnit": "cup"
       },
@@ -22,6 +23,7 @@
         "unit": "g",
         "item": "dark brown sugar",
         "notes": "packed",
+        "group": null,
         "originalAmount": 1,
         "originalUnit": "cup"
       },
@@ -30,6 +32,7 @@
         "unit": "g",
         "item": "granulated sugar",
         "notes": null,
+        "group": null,
         "originalAmount": 0.5,
         "originalUnit": "cup"
       },
@@ -38,6 +41,7 @@
         "unit": "",
         "item": "large eggs",
         "notes": "room temperature",
+        "group": null,
         "originalAmount": null,
         "originalUnit": null
       },
@@ -46,6 +50,7 @@
         "unit": "ml",
         "item": "vanilla extract",
         "notes": null,
+        "group": null,
         "originalAmount": 2,
         "originalUnit": "tsp"
       },
@@ -54,6 +59,7 @@
         "unit": "g",
         "item": "all-purpose flour",
         "notes": "spooned and leveled",
+        "group": null,
         "originalAmount": 2.25,
         "originalUnit": "cup"
       },
@@ -62,6 +68,7 @@
         "unit": "g",
         "item": "baking soda",
         "notes": null,
+        "group": null,
         "originalAmount": 1,
         "originalUnit": "tsp"
       },
@@ -70,6 +77,7 @@
         "unit": "g",
         "item": "kosher salt",
         "notes": "plus flaky salt for topping",
+        "group": null,
         "originalAmount": 0.75,
         "originalUnit": "tsp"
       },
@@ -78,28 +86,35 @@
         "unit": "g",
         "item": "dark chocolate chunks",
         "notes": "roughly chopped, 60-70% cacao",
+        "group": null,
         "originalAmount": 10,
         "originalUnit": "oz"
       }
     ],
     "steps": [
       {
-        "text": "Melt the butter in a light-colored saucepan over medium heat, swirling occasionally, until it foams and smells nutty with deep amber milk solids."
+        "text": "Melt the butter in a light-colored saucepan over medium heat, swirling occasionally, until it foams and smells nutty with deep amber milk solids.",
+        "group": null
       },
       {
-        "text": "Transfer the brown butter to a large heatproof bowl and let it cool slightly until warm rather than hot."
+        "text": "Transfer the brown butter to a large heatproof bowl and let it cool slightly until warm rather than hot.",
+        "group": null
       },
       {
-        "text": "Whisk in the brown sugar and granulated sugar until glossy, then whisk in the eggs one at a time followed by the vanilla extract."
+        "text": "Whisk in the brown sugar and granulated sugar until glossy, then whisk in the eggs one at a time followed by the vanilla extract.",
+        "group": null
       },
       {
-        "text": "Fold in the flour, baking soda, and salt until a few streaks remain, then fold in the chocolate chunks. Chill the dough if you prefer thicker cookies."
+        "text": "Fold in the flour, baking soda, and salt until a few streaks remain, then fold in the chocolate chunks. Chill the dough if you prefer thicker cookies.",
+        "group": null
       },
       {
-        "text": "Preheat the oven to 175°C (350°F) and line two baking sheets with parchment paper. Scoop 3-tablespoon mounds spaced 5 cm apart."
+        "text": "Preheat the oven to 175°C (350°F) and line two baking sheets with parchment paper. Scoop 3-tablespoon mounds spaced 5 cm apart.",
+        "group": null
       },
       {
-        "text": "Bake until the edges are crisp and golden brown while the centers look slightly soft. Finish immediately with flaky sea salt."
+        "text": "Bake until the edges are crisp and golden brown while the centers look slightly soft. Finish immediately with flaky sea salt.",
+        "group": null
       }
     ],
     "id": "brown-butter-chocolate-chip-cookies",
@@ -121,6 +136,7 @@
         "unit": "kg",
         "item": "udek z kurczaka",
         "notes": "ze skórą i kością, posolonych",
+        "group": "Kurczak i baza",
         "originalAmount": null,
         "originalUnit": null
       },
@@ -129,6 +145,7 @@
         "unit": "szt.",
         "item": "cebule",
         "notes": "drobno posiekane",
+        "group": "Kurczak i baza",
         "originalAmount": null,
         "originalUnit": null
       },
@@ -137,6 +154,7 @@
         "unit": "ząbki",
         "item": "czosnku",
         "notes": "przeciśnięte przez praskę",
+        "group": "Kurczak i baza",
         "originalAmount": null,
         "originalUnit": null
       },
@@ -145,6 +163,7 @@
         "unit": "g",
         "item": "masła klarowanego lub oleju",
         "notes": null,
+        "group": "Kurczak i baza",
         "originalAmount": null,
         "originalUnit": null
       },
@@ -153,6 +172,7 @@
         "unit": "g",
         "item": "słodkiej papryki mielonej",
         "notes": "najlepiej węgierskiej",
+        "group": "Kurczak i baza",
         "originalAmount": null,
         "originalUnit": null
       },
@@ -161,6 +181,7 @@
         "unit": "szt.",
         "item": "papryka czerwona",
         "notes": "pokrojona w kostkę",
+        "group": "Kurczak i baza",
         "originalAmount": null,
         "originalUnit": null
       },
@@ -169,6 +190,7 @@
         "unit": "szt.",
         "item": "pomidor",
         "notes": "sparzony, obrany i pokrojony w kostkę",
+        "group": "Kurczak i baza",
         "originalAmount": null,
         "originalUnit": null
       },
@@ -177,6 +199,7 @@
         "unit": "ml",
         "item": "bulionu drobiowego",
         "notes": null,
+        "group": "Kurczak i baza",
         "originalAmount": null,
         "originalUnit": null
       },
@@ -185,6 +208,7 @@
         "unit": "g",
         "item": "śmietany 18%",
         "notes": "w temperaturze pokojowej",
+        "group": "Zagęszczenie i podanie",
         "originalAmount": null,
         "originalUnit": null
       },
@@ -193,6 +217,7 @@
         "unit": "g",
         "item": "mąki pszennej",
         "notes": "do zagęszczenia sosu",
+        "group": "Zagęszczenie i podanie",
         "originalAmount": null,
         "originalUnit": null
       },
@@ -201,28 +226,35 @@
         "unit": "pęczek",
         "item": "natki pietruszki",
         "notes": "do podania",
+        "group": "Zagęszczenie i podanie",
         "originalAmount": null,
         "originalUnit": null
       }
     ],
     "steps": [
       {
-        "text": "W szerokim garnku rozgrzej tłuszcz i na małym ogniu zeszklij drobno posiekaną cebulę ze szczyptą soli, często mieszając."
+        "text": "W szerokim garnku rozgrzej tłuszcz i na małym ogniu zeszklij drobno posiekaną cebulę ze szczyptą soli, często mieszając.",
+        "group": "Baza i duszenie"
       },
       {
-        "text": "Dodaj czosnek, pokrojoną paprykę i pomidora. Duś razem, aż warzywa zmiękną i utworzą gęstą bazę."
+        "text": "Dodaj czosnek, pokrojoną paprykę i pomidora. Duś razem, aż warzywa zmiękną i utworzą gęstą bazę.",
+        "group": "Baza i duszenie"
       },
       {
-        "text": "Zdejmij garnek z ognia, wsyp słodką paprykę i dokładnie wymieszaj, żeby się nie przypaliła. Natychmiast wlej część bulionu."
+        "text": "Zdejmij garnek z ognia, wsyp słodką paprykę i dokładnie wymieszaj, żeby się nie przypaliła. Natychmiast wlej część bulionu.",
+        "group": "Baza i duszenie"
       },
       {
-        "text": "Włóż posolone udka kurczaka, dolej resztę bulionu, przykryj i duś na małym ogniu do pełnej miękkości mięsa."
+        "text": "Włóż posolone udka kurczaka, dolej resztę bulionu, przykryj i duś na małym ogniu do pełnej miękkości mięsa.",
+        "group": "Baza i duszenie"
       },
       {
-        "text": "Wyjmij mięso na talerz. Śmietanę wymieszaj z mąką na gładko, zahartuj kilkoma łyżkami gorącego sosu, wlej do garnka i zagotuj, aż sos zgęstnieje."
+        "text": "Wyjmij mięso na talerz. Śmietanę wymieszaj z mąką na gładko, zahartuj kilkoma łyżkami gorącego sosu, wlej do garnka i zagotuj, aż sos zgęstnieje.",
+        "group": "Zagęszczenie i podanie"
       },
       {
-        "text": "Włóż kurczaka z powrotem do sosu, posyp świeżą natką pietruszki i podawaj na gorąco z kluskami kładzionymi."
+        "text": "Włóż kurczaka z powrotem do sosu, posyp świeżą natką pietruszki i podawaj na gorąco z kluskami kładzionymi.",
+        "group": "Zagęszczenie i podanie"
       }
     ],
     "id": "kurczak-paprykowy",
@@ -246,6 +278,7 @@
         "unit": "g",
         "item": "pomidorów śliwkowych",
         "notes": "przekrojonych na pół",
+        "group": null,
         "originalAmount": 2,
         "originalUnit": "lb"
       },
@@ -254,6 +287,7 @@
         "unit": "szt.",
         "item": "średnia cebula żółta",
         "notes": "pokrojona w ćwiartki",
+        "group": null,
         "originalAmount": null,
         "originalUnit": null
       },
@@ -262,6 +296,7 @@
         "unit": "ząbki",
         "item": "czosnku",
         "notes": "w łupinach",
+        "group": null,
         "originalAmount": null,
         "originalUnit": null
       },
@@ -270,6 +305,7 @@
         "unit": "ml",
         "item": "oliwy z oliwek extra virgin",
         "notes": "plus trochę do skropienia",
+        "group": null,
         "originalAmount": 3,
         "originalUnit": "tbsp"
       },
@@ -278,6 +314,7 @@
         "unit": "ml",
         "item": "bulionu warzywnego",
         "notes": null,
+        "group": null,
         "originalAmount": 2,
         "originalUnit": "cup"
       },
@@ -286,6 +323,7 @@
         "unit": "g",
         "item": "świeżych liści bazylii",
         "notes": "luźno ułożonych",
+        "group": null,
         "originalAmount": 0.5,
         "originalUnit": "cup"
       },
@@ -294,6 +332,7 @@
         "unit": "ml",
         "item": "śmietanki 30%",
         "notes": "opcjonalnie do podania",
+        "group": null,
         "originalAmount": 0.25,
         "originalUnit": "cup"
       },
@@ -302,25 +341,31 @@
         "unit": "g",
         "item": "soli morskiej",
         "notes": "oraz świeżo mielony czarny pieprz",
+        "group": null,
         "originalAmount": 1,
         "originalUnit": "tsp"
       }
     ],
     "steps": [
       {
-        "text": "Rozgrzej piekarnik do 200°C (400°F). Na blasze wymieszaj połówki pomidorów, ćwiartki cebuli i ząbki czosnku z oliwą, solą i pieprzem."
+        "text": "Rozgrzej piekarnik do 200°C (400°F). Na blasze wymieszaj połówki pomidorów, ćwiartki cebuli i ząbki czosnku z oliwą, solą i pieprzem.",
+        "group": null
       },
       {
-        "text": "Piecz, aż brzegi pomidorów lekko się skarmelizują, a cebula będzie miękka."
+        "text": "Piecz, aż brzegi pomidorów lekko się skarmelizują, a cebula będzie miękka.",
+        "group": null
       },
       {
-        "text": "Wyciśnij upieczony czosnek z łupin i przełóż wszystkie warzywa razem z sokiem z blachy do blendera. Dodaj bulion warzywny oraz świeżą bazylię."
+        "text": "Wyciśnij upieczony czosnek z łupin i przełóż wszystkie warzywa razem z sokiem z blachy do blendera. Dodaj bulion warzywny oraz świeżą bazylię.",
+        "group": null
       },
       {
-        "text": "Zblenduj na idealnie gładki krem, a następnie podgrzej delikatnie w garnku i dopraw do smaku."
+        "text": "Zblenduj na idealnie gładki krem, a następnie podgrzej delikatnie w garnku i dopraw do smaku.",
+        "group": null
       },
       {
-        "text": "Nalej do ciepłych misek, wykończ kleksem śmietanki lub odrobiną oliwy i podawaj z chrupiącymi grzankami."
+        "text": "Nalej do ciepłych misek, wykończ kleksem śmietanki lub odrobiną oliwy i podawaj z chrupiącymi grzankami.",
+        "group": null
       }
     ],
     "id": "krem-z-pieczonych-pomidorow",

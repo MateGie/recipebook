@@ -120,7 +120,50 @@ def test_ingredient_dedupes_redundant_original_unit() -> None:
 
 def test_step_ignores_removed_timer_minutes_field() -> None:
     step = ingest.Step.model_validate({"text": "Mix well", "timerMinutes": 5})
-    assert step.model_dump() == {"text": "Mix well"}
+    assert step.model_dump() == {"text": "Mix well", "group": None}
+
+
+def test_group_fields_preserved_and_generic_single_groups_stripped() -> None:
+    grouped = _make_valid_vlm_recipe("Tort", ["Wypieki", "Desery"])
+    grouped["ingredients"] = [
+        {"amount": 200, "unit": "g", "item": "mąka", "group": "  Na ciasto  "},
+        {"amount": 100, "unit": "g", "item": "cukier puder", "group": "Do dekoracji"},
+        {"amount": 1, "unit": "", "item": "szczypta soli", "group": "   "},
+    ]
+    grouped["steps"] = [
+        {"text": "Wymieszaj składniki.", "group": "Ciasto"},
+        {"text": "Piecz w 180°C.", "group": "Pieczenie"},
+    ]
+    parsed = ingest.ExtractedRecipe.model_validate(grouped)
+    assert [i.group for i in parsed.ingredients] == ["Na ciasto", "Do dekoracji", None]
+    assert [s.group for s in parsed.steps] == ["Ciasto", "Pieczenie"]
+
+    # Redundant single generic label across all items gets stripped to None
+    generic = _make_valid_vlm_recipe("Zupa", ["Zupy"])
+    for ing in generic["ingredients"]:
+        ing["group"] = "Składniki"
+    for step in generic["steps"]:
+        step["group"] = "Przygotowanie"
+    parsed_generic = ingest.ExtractedRecipe.model_validate(generic)
+    assert all(i.group is None for i in parsed_generic.ingredients)
+    assert all(s.group is None for s in parsed_generic.steps)
+
+    # Meaningful single part label alongside ungrouped items is preserved
+    partial = _make_valid_vlm_recipe("Ciasto", ["Wypieki"])
+    partial["ingredients"][0]["group"] = "Na polewę"
+    partial["ingredients"][1]["group"] = None
+    parsed_partial = ingest.ExtractedRecipe.model_validate(partial)
+    assert [i.group for i in parsed_partial.ingredients] == ["Na polewę", None]
+
+
+def test_vlm_schema_includes_group_property() -> None:
+    schema = ingest.build_vlm_json_schema()
+    ing_schema = schema["properties"]["ingredients"]["items"]
+    step_schema = schema["properties"]["steps"]["items"]
+    assert "group" in ing_schema["required"]
+    assert "group" in ing_schema["properties"]
+    assert "group" in step_schema["required"]
+    assert "group" in step_schema["properties"]
 
 
 def test_extracted_recipe_rejects_invalid_category() -> None:

@@ -13,6 +13,7 @@
       "unit": "g",
       "item": "unsalted butter",
       "notes": "cut into pieces",
+      "group": null,
       "originalAmount": 1,
       "originalUnit": "cup"
     },
@@ -21,6 +22,7 @@
       "unit": "g",
       "item": "dark brown sugar",
       "notes": "packed",
+      "group": null,
       "originalAmount": 1,
       "originalUnit": "cup"
     },
@@ -29,6 +31,7 @@
       "unit": "g",
       "item": "granulated sugar",
       "notes": null,
+      "group": null,
       "originalAmount": 0.5,
       "originalUnit": "cup"
     },
@@ -37,6 +40,7 @@
       "unit": "",
       "item": "large eggs",
       "notes": "room temperature",
+      "group": null,
       "originalAmount": null,
       "originalUnit": null
     },
@@ -45,6 +49,7 @@
       "unit": "ml",
       "item": "vanilla extract",
       "notes": null,
+      "group": null,
       "originalAmount": 2,
       "originalUnit": "tsp"
     },
@@ -53,6 +58,7 @@
       "unit": "g",
       "item": "all-purpose flour",
       "notes": "spooned and leveled",
+      "group": null,
       "originalAmount": 2.25,
       "originalUnit": "cup"
     },
@@ -61,6 +67,7 @@
       "unit": "g",
       "item": "baking soda",
       "notes": null,
+      "group": null,
       "originalAmount": 1,
       "originalUnit": "tsp"
     },
@@ -69,6 +76,7 @@
       "unit": "g",
       "item": "kosher salt",
       "notes": "plus flaky salt for topping",
+      "group": null,
       "originalAmount": 0.75,
       "originalUnit": "tsp"
     },
@@ -77,28 +85,35 @@
       "unit": "g",
       "item": "dark chocolate chunks",
       "notes": "roughly chopped, 60-70% cacao",
+      "group": null,
       "originalAmount": 10,
       "originalUnit": "oz"
     }
   ],
   "steps": [
     {
-      "text": "Melt the butter in a light-colored saucepan over medium heat, swirling occasionally, until it foams and smells nutty with deep amber milk solids."
+      "text": "Melt the butter in a light-colored saucepan over medium heat, swirling occasionally, until it foams and smells nutty with deep amber milk solids.",
+      "group": null
     },
     {
-      "text": "Transfer the brown butter to a large heatproof bowl and let it cool slightly until warm rather than hot."
+      "text": "Transfer the brown butter to a large heatproof bowl and let it cool slightly until warm rather than hot.",
+      "group": null
     },
     {
-      "text": "Whisk in the brown sugar and granulated sugar until glossy, then whisk in the eggs one at a time followed by the vanilla extract."
+      "text": "Whisk in the brown sugar and granulated sugar until glossy, then whisk in the eggs one at a time followed by the vanilla extract.",
+      "group": null
     },
     {
-      "text": "Fold in the flour, baking soda, and salt until a few streaks remain, then fold in the chocolate chunks. Chill the dough if you prefer thicker cookies."
+      "text": "Fold in the flour, baking soda, and salt until a few streaks remain, then fold in the chocolate chunks. Chill the dough if you prefer thicker cookies.",
+      "group": null
     },
     {
-      "text": "Preheat the oven to 175°C (350°F) and line two baking sheets with parchment paper. Scoop 3-tablespoon mounds spaced 5 cm apart."
+      "text": "Preheat the oven to 175°C (350°F) and line two baking sheets with parchment paper. Scoop 3-tablespoon mounds spaced 5 cm apart.",
+      "group": null
     },
     {
-      "text": "Bake until the edges are crisp and golden brown while the centers look slightly soft. Finish immediately with flaky sea salt."
+      "text": "Bake until the edges are crisp and golden brown while the centers look slightly soft. Finish immediately with flaky sea salt.",
+      "group": null
     }
   ],
   "id": "brown-butter-chocolate-chip-cookies",

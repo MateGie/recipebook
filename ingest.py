@@ -54,6 +54,23 @@ CATEGORIES: tuple[str, ...] = (
 )
 CATEGORY_SET: frozenset[str] = frozenset(CATEGORIES)
 
+GENERIC_GROUP_NAMES: frozenset[str] = frozenset(
+    {
+        "ingredients",
+        "składniki",
+        "instructions",
+        "steps",
+        "method",
+        "directions",
+        "przygotowanie",
+        "wykonanie",
+        "main",
+        "general",
+        "główne",
+        "ogólne",
+    }
+)
+
 SUPPORTED_IMAGE_EXTENSIONS: frozenset[str] = frozenset(
     {
         ".jpg",
@@ -188,6 +205,7 @@ class Ingredient(BaseModel):
     unit: str = ""
     item: str
     notes: str | None = None
+    group: str | None = None
     originalAmount: int | float | str | None = None
     originalUnit: str | None = None
 
@@ -213,7 +231,7 @@ class Ingredient(BaseModel):
             raise ValueError("Ingredient item cannot be empty")
         return text
 
-    @field_validator("notes", "originalUnit", mode="before")
+    @field_validator("notes", "group", "originalUnit", mode="before")
     @classmethod
     def _norm_optional_text(cls, v: Any) -> str | None:
         return _optional_str(v)
@@ -235,6 +253,7 @@ class Step(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     text: str
+    group: str | None = None
 
     @field_validator("text", mode="before")
     @classmethod
@@ -245,6 +264,11 @@ class Step(BaseModel):
         if not text:
             raise ValueError("Step text cannot be empty")
         return text
+
+    @field_validator("group", mode="before")
+    @classmethod
+    def _norm_group(cls, v: Any) -> str | None:
+        return _optional_str(v)
 
 
 class ExtractedRecipe(BaseModel):
@@ -311,6 +335,16 @@ class ExtractedRecipe(BaseModel):
         if val < 0:
             raise ValueError("Minutes value cannot be negative")
         return val
+
+    @model_validator(mode="after")
+    def _strip_generic_single_groups(self) -> ExtractedRecipe:
+        for collection in (self.ingredients, self.steps):
+            if collection and all(item.group for item in collection):
+                unique_names = {item.group.casefold() for item in collection if item.group}
+                if len(unique_names) == 1 and next(iter(unique_names)) in GENERIC_GROUP_NAMES:
+                    for item in collection:
+                        item.group = None
+        return self
 
 
 class Recipe(ExtractedRecipe):
@@ -409,6 +443,7 @@ def build_vlm_json_schema() -> dict[str, Any]:
                         "unit",
                         "item",
                         "notes",
+                        "group",
                         "originalAmount",
                         "originalUnit",
                     ],
@@ -417,6 +452,7 @@ def build_vlm_json_schema() -> dict[str, Any]:
                         "unit": {"type": "string"},
                         "item": {"type": "string"},
                         "notes": nullable_string,
+                        "group": nullable_string,
                         "originalAmount": nullable_quantity,
                         "originalUnit": nullable_string,
                     },
@@ -428,9 +464,10 @@ def build_vlm_json_schema() -> dict[str, Any]:
                 "items": {
                     "type": "object",
                     "additionalProperties": False,
-                    "required": ["text"],
+                    "required": ["text", "group"],
                     "properties": {
                         "text": {"type": "string"},
+                        "group": nullable_string,
                     },
                 },
             },
@@ -461,9 +498,14 @@ def build_system_prompt() -> str:
         "Keep true ranges like \"1-2\" as strings.\n"
         "6. In step text, if an oven or cooking temperature is given in °F, write °C followed by "
         "the original in parentheses, e.g. \"190°C (375°F)\".\n"
-        "7. Put qualifiers like \"sifted\", \"room temperature\", \"finely chopped\", or "
+        "7. If the recipe explicitly groups ingredients or steps into named parts/components "
+        "(e.g. \"Na ciasto\", \"Krem\", \"Do dekoracji\", \"Pieczenie\", \"For the batter\", "
+        "\"For the frosting\"), set `group` on each item in that part using the recipe's original "
+        "language. If a recipe is NOT divided into named parts, set `group` to null — never invent "
+        "generic labels like \"Składniki\" or \"Ingredients\".\n"
+        "8. Put qualifiers like \"sifted\", \"room temperature\", \"finely chopped\", or "
         "\"divided\" in `notes` rather than cluttering `item`.\n"
-        "8. Output ONLY valid JSON — no markdown, no commentary."
+        "9. Output ONLY valid JSON — no markdown, no commentary."
     )
 
 

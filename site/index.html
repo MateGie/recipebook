@@ -812,8 +812,18 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .ingredient-item + .ingredient-item {
+    .ingredient-list > li + li {
       border-top: 1px solid var(--border);
+    }
+
+    .ingredient-group-header {
+      background: var(--surface-muted);
+      padding: 9px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
     }
 
     .ingredient-btn {
@@ -889,6 +899,19 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .step-group-header {
+      padding: 4px 2px 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .step-group-header:not(:first-child) {
+      margin-top: 8px;
     }
 
     .step-card {
@@ -1341,7 +1364,9 @@
             Array.isArray(recipe.ingredients) &&
             recipe.ingredients.some(
               (ing) =>
-                normalizeSearch(ing.item).includes(q) || normalizeSearch(ing.notes).includes(q)
+                normalizeSearch(ing.item).includes(q) ||
+                normalizeSearch(ing.notes).includes(q) ||
+                normalizeSearch(ing.group).includes(q)
             )
           ) {
             return true;
@@ -1515,8 +1540,16 @@
           .map((m) => `<button type="button" class="scale-btn${Math.abs(state.scale - m) < 0.001 ? ' active' : ''}" data-scale-preset="${m}">${m}&times;</button>`)
           .join('');
 
+        let lastIngGroup = '';
         const ingHtml = (recipe.ingredients || [])
           .map((ing, idx) => {
+            const group = ing.group ? String(ing.group).trim() : '';
+            let groupHeader = '';
+            if (group && group !== lastIngGroup) {
+              lastIngGroup = group;
+              groupHeader = `<li class="ingredient-group-header">${esc(group)}</li>`;
+            }
+
             const isChecked = !!checks.ingredients[idx];
             const scaledAmt = formatScaledQuantity(ing.amount, ing.unit, state.scale);
             const qtyLabel = [scaledAmt, ing.unit].filter(Boolean).join(' ');
@@ -1524,7 +1557,7 @@
             const origAmt = hasOrig ? formatScaledQuantity(ing.originalAmount, ing.originalUnit, state.scale) : '';
             const origLabel = hasOrig ? [origAmt, ing.originalUnit].filter(Boolean).join(' ') : '';
 
-            return `
+            return `${groupHeader}
               <li class="ingredient-item${isChecked ? ' checked' : ''}" data-ing-idx="${idx}">
                 <button type="button" class="ingredient-btn" role="checkbox" aria-checked="${isChecked}">
                   <span class="checkbox-circle" aria-hidden="true">
@@ -1543,10 +1576,18 @@
           })
           .join('');
 
+        let lastStepGroup = '';
         const stepsHtml = (recipe.steps || [])
           .map((step, idx) => {
+            const group = step.group ? String(step.group).trim() : '';
+            let groupHeader = '';
+            if (group && group !== lastStepGroup) {
+              lastStepGroup = group;
+              groupHeader = `<li class="step-group-header">${esc(group)}</li>`;
+            }
+
             const isDone = !!checks.steps[idx];
-            return `
+            return `${groupHeader}
               <li class="step-card${isDone ? ' completed' : ''}" data-step-idx="${idx}">
                 <div class="step-num" aria-hidden="true">${idx + 1}</div>
                 <div class="step-body">

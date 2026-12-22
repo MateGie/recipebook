@@ -14,6 +14,7 @@
       "unit": "g",
       "item": "pomidorów śliwkowych",
       "notes": "przekrojonych na pół",
+      "group": null,
       "originalAmount": 2,
       "originalUnit": "lb"
     },
@@ -22,6 +23,7 @@
       "unit": "szt.",
       "item": "średnia cebula żółta",
       "notes": "pokrojona w ćwiartki",
+      "group": null,
       "originalAmount": null,
       "originalUnit": null
     },
@@ -30,6 +32,7 @@
       "unit": "ząbki",
       "item": "czosnku",
       "notes": "w łupinach",
+      "group": null,
       "originalAmount": null,
       "originalUnit": null
     },
@@ -38,6 +41,7 @@
       "unit": "ml",
       "item": "oliwy z oliwek extra virgin",
       "notes": "plus trochę do skropienia",
+      "group": null,
       "originalAmount": 3,
       "originalUnit": "tbsp"
     },
@@ -46,6 +50,7 @@
       "unit": "ml",
       "item": "bulionu warzywnego",
       "notes": null,
+      "group": null,
       "originalAmount": 2,
       "originalUnit": "cup"
     },
@@ -54,6 +59,7 @@
       "unit": "g",
       "item": "świeżych liści bazylii",
       "notes": "luźno ułożonych",
+      "group": null,
       "originalAmount": 0.5,
       "originalUnit": "cup"
     },
@@ -62,6 +68,7 @@
       "unit": "ml",
       "item": "śmietanki 30%",
       "notes": "opcjonalnie do podania",
+      "group": null,
       "originalAmount": 0.25,
       "originalUnit": "cup"
     },
@@ -70,25 +77,31 @@
       "unit": "g",
       "item": "soli morskiej",
       "notes": "oraz świeżo mielony czarny pieprz",
+      "group": null,
       "originalAmount": 1,
       "originalUnit": "tsp"
     }
   ],
   "steps": [
     {
-      "text": "Rozgrzej piekarnik do 200°C (400°F). Na blasze wymieszaj połówki pomidorów, ćwiartki cebuli i ząbki czosnku z oliwą, solą i pieprzem."
+      "text": "Rozgrzej piekarnik do 200°C (400°F). Na blasze wymieszaj połówki pomidorów, ćwiartki cebuli i ząbki czosnku z oliwą, solą i pieprzem.",
+      "group": null
     },
     {
-      "text": "Piecz, aż brzegi pomidorów lekko się skarmelizują, a cebula będzie miękka."
+      "text": "Piecz, aż brzegi pomidorów lekko się skarmelizują, a cebula będzie miękka.",
+      "group": null
     },
     {
-      "text": "Wyciśnij upieczony czosnek z łupin i przełóż wszystkie warzywa razem z sokiem z blachy do blendera. Dodaj bulion warzywny oraz świeżą bazylię."
+      "text": "Wyciśnij upieczony czosnek z łupin i przełóż wszystkie warzywa razem z sokiem z blachy do blendera. Dodaj bulion warzywny oraz świeżą bazylię.",
+      "group": null
     },
     {
-      "text": "Zblenduj na idealnie gładki krem, a następnie podgrzej delikatnie w garnku i dopraw do smaku."
+      "text": "Zblenduj na idealnie gładki krem, a następnie podgrzej delikatnie w garnku i dopraw do smaku.",
+      "group": null
     },
     {
-      "text": "Nalej do ciepłych misek, wykończ kleksem śmietanki lub odrobiną oliwy i podawaj z chrupiącymi grzankami."
+      "text": "Nalej do ciepłych misek, wykończ kleksem śmietanki lub odrobiną oliwy i podawaj z chrupiącymi grzankami.",
+      "group": null
     }
   ],
   "id": "krem-z-pieczonych-pomidorow",
