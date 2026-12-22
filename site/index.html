@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Przepisy">
+  <meta name="theme-color" content="#FAF8F5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Osobista książka kucharska offline z lokalnym importem ze zdjęć.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <title>Książka kucharska</title>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-muted: #F2EDE6;
+      --surface-glass: rgba(250, 248, 245, 0.9);
+      --border: #E5DDD2;
+      --text: #221D1A;
+      --text-muted: #6E6258;
+      --accent: #C2532B;
+      --accent-hover: #A84420;
+      --accent-soft: #F9EAE3;
+      --sage: #2E7D5B;
+      --sage-soft: #E5F3EC;
+      --warn: #A86414;
+      --warn-soft: #FBF1DF;
+      --shadow-sm: 0 1px 3px rgba(34, 29, 26, 0.06), 0 1px 2px rgba(34, 29, 26, 0.04);
+      --shadow-md: 0 6px 20px rgba(34, 29, 26, 0.1), 0 2px 6px rgba(34, 29, 26, 0.06);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-serif: "New York", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141210;
+        --surface: #1E1A17;
+        --surface-muted: #28221E;
+        --surface-glass: rgba(20, 18, 16, 0.9);
+        --border: #332B26;
+        --text: #F4EFE8;
+        --text-muted: #A69A8F;
+        --accent: #E06D43;
+        --accent-hover: #EB7F58;
+        --accent-soft: #382119;
+        --sage: #58B88A;
+        --sage-soft: #1B2F25;
+        --warn: #E0A354;
+        --warn-soft: #332717;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    /* ---------- Containers ---------- */
+    .shell-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-left: max(16px, var(--safe-left));
+      padding-right: max(16px, var(--safe-right));
+    }
+
+    /* ---------- iOS Install Tip ---------- */
+    .install-tip {
+      margin: 12px auto 0;
+      max-width: 1120px;
+      padding-left: max(16px, var(--safe-left));
+      padding-right: max(16px, var(--safe-right));
+    }
+
+    .install-tip-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(194, 83, 43, 0.22);
+      border-radius: var(--radius-md);
+      padding: 10px 12px 10px 14px;
+      font-size: 0.875rem;
+      line-height: 1.4;
+    }
+
+    .install-tip-icon {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .install-tip-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .install-tip-close {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+    }
+
+    /* ---------- Gallery View ---------- */
+    .gallery-view {
+      padding-bottom: calc(36px + var(--safe-bottom));
+    }
+
+    .gallery-view.has-timers {
+      padding-bottom: calc(116px + var(--safe-bottom));
+    }
+
+    .gallery-header {
+      padding-top: calc(18px + var(--safe-top));
+      padding-bottom: 10px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 5vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-meta {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sync-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .sync-pill[data-state="ready"] {
+      color: var(--sage);
+      background: var(--sage-soft);
+      border-color: transparent;
+    }
+    .sync-pill[data-state="ready"] .sync-pill-dot {
+      background: var(--sage);
+    }
+
+    .sync-pill[data-state="syncing"] {
+      color: var(--text-muted);
+    }
+    .sync-pill[data-state="syncing"] .sync-pill-dot {
+      background: var(--accent);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    .sync-pill[data-state="offline"] {
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-color: transparent;
+    }
+    .sync-pill[data-state="offline"] .sync-pill-dot {
+      background: var(--warn);
+    }
+
+    .sync-pill[data-state="updated"] {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+    .sync-pill[data-state="updated"] .sync-pill-dot {
+      background: #fff;
+    }
+    .sync-pill[data-state="updated"]:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Sticky Search & Category Bar */
+    .sticky-controls {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding-top: calc(10px + var(--safe-top));
+      margin-top: -10px;
+      padding-bottom: 10px;
+    }
+
+    @supports not (backdrop-filter: blur(4px)) {
+      .sticky-controls {
+        background: var(--bg);
+      }
+    }
+
+    .search-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 10px 44px 10px 42px;
+      font-size: 1rem;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 4px;
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+    }
+
+    .chip-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-top: 10px;
+      padding-bottom: 2px;
+    }
+    .chip-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Recipe Card Grid */
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 700px) {
+      .recipe-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+    }
+
+    @media (min-width: 1040px) {
+      .recipe-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    .recipe-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .recipe-card:active {
+      transform: scale(0.98);
+    }
+
+    @media (hover: hover) {
+      .recipe-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+    }
+
+    .card-media {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-time-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(24, 19, 16, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 11px 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+    }
+
+    .cat-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+    }
+
+    .cat-pill.accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state h2 {
+      font-family: var(--font-serif);
+      color: var(--text);
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+    }
+
+    .empty-state p {
+      margin: 0 0 18px;
+      font-size: 0.95rem;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    /* ---------- Recipe Detail View ---------- */
+    .detail-view {
+      padding-bottom: calc(56px + var(--safe-bottom));
+    }
+
+    .detail-view.has-timers {
+      padding-bottom: calc(136px + var(--safe-bottom));
+    }
+
+    .detail-hero {
+      position: relative;
+      width: 100%;
+      background: var(--surface-muted);
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      max-height: 430px;
+    }
+
+    @media (min-width: 768px) {
+      .detail-hero {
+        max-width: 920px;
+        margin: 18px auto 0;
+        border-radius: var(--radius-lg);
+        aspect-ratio: 16 / 9;
+        max-height: 420px;
+        box-shadow: var(--shadow-sm);
+      }
+    }
+
+    .detail-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-hero-scrim {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: calc(88px + var(--safe-top));
+      background: linear-gradient(to bottom, rgba(20, 16, 14, 0.48), transparent);
+      pointer-events: none;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      left: max(12px, var(--safe-left));
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 0 14px 0 10px;
+      border-radius: 999px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .back-btn:active {
+      transform: scale(0.96);
+    }
+
+    .detail-content {
+      max-width: 920px;
+      margin: 0 auto;
+      padding-left: max(16px, var(--safe-left));
+      padding-right: max(16px, var(--safe-right));
+    }
+
+    .detail-header {
+      padding-top: 20px;
+      padding-bottom: 16px;
+    }
+
+    .detail-title {
+      margin: 10px 0 12px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 5.2vw, 2.45rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .meta-badge strong {
+      color: var(--text);
+      font-weight: 650;
+    }
+
+    /* Kitchen Controls Bar */
+    .kitchen-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .scaler-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .scaler-presets {
+      display: inline-flex;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 11px;
+      gap: 2px;
+    }
+
+    .scale-btn {
+      min-width: 44px;
+      min-height: 38px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 650;
+      color: var(--text-muted);
+    }
+
+    .scale-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 2px;
+      background: var(--surface);
+    }
+
+    .stepper-btn {
+      min-width: 38px;
+      min-height: 38px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .stepper-btn:active {
+      background: var(--surface-muted);
+    }
+
+    .stepper-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .stepper-val {
+      min-width: 44px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .wake-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .wake-btn.active {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--sage);
+    }
+
+    .wake-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Two-column layout on wider tablets/desktop */
+    .recipe-columns {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    @media (min-width: 800px) {
+      .recipe-columns {
+        grid-template-columns: minmax(270px, 340px) 1fr;
+        gap: 32px;
+        align-items: start;
+      }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      font-weight: 700;
+    }
+
+    .clear-checks-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .clear-checks-btn:active {
+      background: var(--accent-soft);
+    }
+
+    /* Ingredients List */
+    .ingredient-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ingredient-item + .ingredient-item {
+      border-top: 1px solid var(--border);
+    }
+
+    .ingredient-btn {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-height: 50px;
+      padding: 13px 14px;
+      text-align: left;
+      transition: background 0.12s ease, opacity 0.15s ease;
+    }
+
+    .ingredient-btn:active {
+      background: var(--surface-muted);
+    }
+
+    .checkbox-circle {
+      flex: 0 0 22px;
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ingredient-item.checked .checkbox-circle {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #fff;
+    }
+
+    .ingredient-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.98rem;
+      line-height: 1.42;
+    }
+
+    .ingredient-item.checked .ingredient-text {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
+    .ing-qty {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ing-orig {
+      display: inline-block;
+      margin-left: 2px;
+      margin-right: 4px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .ing-notes {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Steps List */
+    .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      cursor: pointer;
+      transition: opacity 0.18s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .step-card:active {
+      background: var(--surface-muted);
+    }
+
+    .step-num {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    .step-card.completed {
+      opacity: 0.5;
+    }
+
+    .step-card.completed .step-num {
+      background: var(--sage);
+      color: #fff;
+    }
+
+    .step-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-text {
+      margin: 0;
+      font-size: 1.04rem;
+      line-height: 1.56;
+    }
+
+    .step-card.completed .step-text {
+      text-decoration: line-through;
+    }
+
+    .step-timer-row {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(194, 83, 43, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .timer-btn.running {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .timer-btn.paused {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .timer-btn.done {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #fff;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    .timer-reset-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* ---------- Floating Active Timers Dock ---------- */
+    .timers-dock {
+      position: fixed;
+      left: max(12px, var(--safe-left));
+      right: max(12px, var(--safe-right));
+      bottom: calc(12px + var(--safe-bottom));
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 520px;
+      margin: 0 auto;
+      pointer-events: none;
+    }
+
+    .timer-toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px 10px 14px;
+      border-radius: 16px;
+      background: #221D1A;
+      color: #FAF8F5;
+      box-shadow: var(--shadow-md);
+      font-size: 0.9rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .timer-toast {
+        background: #2D2621;
+        border: 1px solid #453B34;
+      }
+    }
+
+    .timer-toast.done {
+      background: var(--sage);
+      color: #fff;
+    }
+
+    .timer-toast-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .timer-toast-title {
+      font-size: 0.78rem;
+      opacity: 0.82;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timer-toast-time {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .timer-toast-action {
+      min-width: 40px;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .timer-toast-dismiss {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    /* Toast notice (Wake Lock unavailable etc.) */
+    .notice-bar {
+      margin-top: -14px;
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .loading-shell {
+      padding: 64px 16px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div id="install-tip" class="install-tip hidden" role="status">
+    <div class="install-tip-card">
+      <div class="install-tip-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+          <polyline points="16 6 12 2 8 6"/>
+          <line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <div class="install-tip-text">
+        Zainstaluj książkę kucharską, aby działała niezawodnie offline: stuknij <strong>Udostępnij</strong> &rarr; <strong>Do ekranu początkowego</strong>.
+      </div>
+      <button id="install-tip-close" class="install-tip-close" type="button" aria-label="Zamknij podpowiedź">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Gallery View -->
+  <section id="gallery-view" class="gallery-view">
+    <div class="shell-inner">
+      <header class="gallery-header">
+        <div>
+          <h1 class="brand-title">Książka kucharska</h1>
+          <p id="recipe-count" class="brand-meta">Ładowanie książki&hellip;</p>
+        </div>
+        <button id="sync-pill" class="sync-pill" type="button" data-state="syncing" aria-live="polite">
+          <span class="sync-pill-dot" aria-hidden="true"></span>
+          <span id="sync-pill-label">Synchronizowanie&hellip;</span>
+        </button>
+      </header>
+    </div>
+
+    <div class="sticky-controls">
+      <div class="shell-inner">
+        <div class="search-row">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            </svg>
+          </span>
+          <label for="search-input" class="sr-only">Szukaj przepisów</label>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            inputmode="search"
+            autocomplete="off"
+            placeholder="Szukaj po tytule, składnikach lub kategoriach&hellip;"
+          >
+          <button id="search-clear" class="search-clear hidden" type="button" aria-label="Wyczyść wyszukiwanie">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div id="chip-strip" class="chip-strip" role="tablist" aria-label="Filtruj według kategorii"></div>
+      </div>
+    </div>
+
+    <main class="shell-inner">
+      <div id="recipe-grid" class="recipe-grid"></div>
+      <div id="gallery-empty" class="empty-state hidden">
+        <h2 id="empty-title">Brak pasujących przepisów</h2>
+        <p id="empty-desc">Spróbuj innego hasła lub kategorii.</p>
+        <button id="reset-filters-btn" class="btn-secondary" type="button">Pokaż wszystkie przepisy</button>
+      </div>
+    </main>
+  </section>
+
+  <!-- Recipe Detail View -->
+  <section id="detail-view" class="detail-view hidden" aria-live="polite">
+    <button id="back-btn" class="back-btn" type="button" aria-label="Wróć do przepisów">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>Przepisy</span>
+    </button>
+    <div id="detail-root"></div>
+  </section>
+
+  <!-- Floating Active Timers Dock -->
+  <div id="timers-dock" class="timers-dock" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const CATEGORIES = [
+        'Śniadania',
+        'Obiad i kolacja',
+        'Wypieki',
+        'Desery',
+        'Zupy',
+        'Sałatki',
+        'Dodatki',
+        'Przekąski',
+        'Szybkie',
+        'Wegetariańskie',
+      ];
+      const ALL_CATEGORY = 'Wszystkie';
+
+      const METRIC_UNITS = new Set(['g', 'kg', 'ml', 'l', 'mg', 'cm', 'mm']);
+      const FRACTION_GLYPHS = [
+        [1 / 8, '⅛'],
+        [1 / 4, '¼'],
+        [1 / 3, '⅓'],
+        [3 / 8, '⅜'],
+        [1 / 2, '½'],
+        [5 / 8, '⅝'],
+        [2 / 3, '⅔'],
+        [3 / 4, '¾'],
+        [7 / 8, '⅞'],
+      ];
+
+      const STORAGE_PREFIX_CHECKS = 'recipebook:checks:';
+      const STORAGE_INSTALL_TIP = 'recipebook:installTipDismissed';
+
+      const state = {
+        recipes: [],
+        loaded: false,
+        search: '',
+        category: ALL_CATEGORY,
+        activeRecipeId: null,
+        scale: 1,
+        galleryScrollY: 0,
+        cameFromGallery: false,
+        syncState: navigator.onLine ? 'syncing' : 'offline',
+        pendingReload: false,
+        swRegistration: null,
+        wakeLockEnabled: false,
+        wakeLockSentinel: null,
+        wakeLockNote: '',
+        timers: {}, // key: `${recipeId}:${stepIdx}` -> timer object
+        timerInterval: null,
+        audioCtx: null,
+      };
+
+      // ---------- DOM References ----------
+      const elInstallTip = document.getElementById('install-tip');
+      const elInstallTipClose = document.getElementById('install-tip-close');
+      const elGalleryView = document.getElementById('gallery-view');
+      const elDetailView = document.getElementById('detail-view');
+      const elDetailRoot = document.getElementById('detail-root');
+      const elBackBtn = document.getElementById('back-btn');
+      const elRecipeCount = document.getElementById('recipe-count');
+      const elSyncPill = document.getElementById('sync-pill');
+      const elSyncPillLabel = document.getElementById('sync-pill-label');
+      const elSearchInput = document.getElementById('search-input');
+      const elSearchClear = document.getElementById('search-clear');
+      const elChipStrip = document.getElementById('chip-strip');
+      const elRecipeGrid = document.getElementById('recipe-grid');
+      const elGalleryEmpty = document.getElementById('gallery-empty');
+      const elEmptyTitle = document.getElementById('empty-title');
+      const elEmptyDesc = document.getElementById('empty-desc');
+      const elResetFiltersBtn = document.getElementById('reset-filters-btn');
+      const elTimersDock = document.getElementById('timers-dock');
+
+      // ---------- Utilities ----------
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeSearch(text) {
+        return String(text ?? '')
+          .replace(/ł/g, 'l')
+          .replace(/Ł/g, 'L')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
+      }
+
+      function pluralizeRecipes(count) {
+        if (count === 1) return 'przepis';
+        const mod10 = count % 10;
+        const mod100 = count % 100;
+        if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) {
+          return 'przepisy';
+        }
+        return 'przepisów';
+      }
+
+      function totalMinutes(recipe) {
+        const prep = Number(recipe.prepMinutes) || 0;
+        const cook = Number(recipe.cookMinutes) || 0;
+        return prep + cook;
+      }
+
+      function formatDuration(mins) {
+        if (!mins || mins <= 0) return '';
+        if (mins < 60) return `${mins} min`;
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return m ? `${h} h ${m} min` : `${h} h`;
+      }
+
+      function formatScaledNumber(value, isMetric) {
+        if (!Number.isFinite(value)) return '';
+        if (Math.abs(value - Math.round(value)) < 0.01) {
+          return String(Math.round(value));
+        }
+
+        if (!isMetric) {
+          const whole = Math.floor(value);
+          const frac = value - whole;
+          for (const [target, glyph] of FRACTION_GLYPHS) {
+            if (Math.abs(frac - target) < 0.03) {
+              return whole > 0 ? `${whole}${glyph}` : glyph;
+            }
+          }
+          if (Math.abs(frac - 1) < 0.03) {
+            return String(whole + 1);
+          }
+        }
+
+        if (value >= 10) {
+          return String(Math.round(value * 10) / 10).replace(/\.0$/, '');
+        }
+        return value.toFixed(2).replace(/\.?0+$/, '');
+      }
+
+      function formatScaledQuantity(rawAmount, unit, scale) {
+        if (rawAmount === null || rawAmount === undefined || rawAmount === '') return '';
+        const isMetric = METRIC_UNITS.has(String(unit ?? '').trim().toLowerCase());
+
+        if (typeof rawAmount === 'number') {
+          return formatScaledNumber(rawAmount * scale, isMetric);
+        }
+
+        const text = String(rawAmount).trim();
+        const rangeMatch = text.match(/^(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)$/);
+        if (rangeMatch) {
+          const a = parseFloat(rangeMatch[1]) * scale;
+          const b = parseFloat(rangeMatch[2]) * scale;
+          return `${formatScaledNumber(a, isMetric)}–${formatScaledNumber(b, isMetric)}`;
+        }
+
+        const numeric = Number(text);
+        if (!Number.isNaN(numeric) && text !== '') {
+          return formatScaledNumber(numeric * scale, isMetric);
+        }
+
+        return text;
+      }
+
+      function formatCountdown(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const pad = (n) => String(n).padStart(2, '0');
+        return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+      }
+
+      function loadChecks(recipeId) {
+        try {
+          const raw = localStorage.getItem(STORAGE_PREFIX_CHECKS + recipeId);
+          if (!raw) return { ingredients: {}, steps: {} };
+          const parsed = JSON.parse(raw);
+          return {
+            ingredients: parsed && typeof parsed.ingredients === 'object' ? parsed.ingredients : {},
+            steps: parsed && typeof parsed.steps === 'object' ? parsed.steps : {},
+          };
+        } catch (_err) {
+          return { ingredients: {}, steps: {} };
+        }
+      }
+
+      function saveChecks(recipeId, checks) {
+        try {
+          localStorage.setItem(STORAGE_PREFIX_CHECKS + recipeId, JSON.stringify(checks));
+        } catch (_err) {
+          // Storage full or disabled; keep UI responsive
+        }
+      }
+
+      function getRecipeById(id) {
+        return state.recipes.find((r) => r.id === id) || null;
+      }
+
+      // ---------- Sync Status Pill ----------
+      function setSyncState(nextState, labelOverride) {
+        state.syncState = nextState;
+        elSyncPill.dataset.state = nextState;
+
+        if (labelOverride) {
+          elSyncPillLabel.textContent = labelOverride;
+          return;
+        }
+
+        switch (nextState) {
+          case 'ready':
+            elSyncPillLabel.textContent = 'Gotowe offline';
+            break;
+          case 'syncing':
+            elSyncPillLabel.textContent = 'Synchronizowanie…';
+            break;
+          case 'offline':
+            elSyncPillLabel.textContent = 'Tryb offline';
+            break;
+          case 'updated':
+            elSyncPillLabel.textContent = 'Zaktualizowano · Stuknij, aby odświeżyć';
+            break;
+          default:
+            elSyncPillLabel.textContent = 'Gotowe';
+        }
+      }
+
+      elSyncPill.addEventListener('click', () => {
+        if (state.syncState === 'updated') {
+          if (state.swRegistration && state.swRegistration.waiting) {
+            state.swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+          window.location.reload();
+        } else if (navigator.onLine) {
+          requestCatalogSync();
+        }
+      });
+
+      // ---------- iOS Install Tip ----------
+      function maybeShowInstallTip() {
+        const ua = navigator.userAgent || '';
+        const isIOS =
+          /iP(hone|ad|od)/.test(ua) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        let dismissed = false;
+        try {
+          dismissed = localStorage.getItem(STORAGE_INSTALL_TIP) === '1';
+        } catch (_err) {
+          dismissed = false;
+        }
+
+        if (isIOS && isSafari && !isStandalone && !dismissed && !state.activeRecipeId) {
+          elInstallTip.classList.remove('hidden');
+        } else {
+          elInstallTip.classList.add('hidden');
+        }
+      }
+
+      elInstallTipClose.addEventListener('click', () => {
+        elInstallTip.classList.add('hidden');
+        try {
+          localStorage.setItem(STORAGE_INSTALL_TIP, '1');
+        } catch (_err) {
+          // ignore
+        }
+      });
+
+      // ---------- Gallery Rendering ----------
+      function renderChips() {
+        const allCats = [ALL_CATEGORY, ...CATEGORIES];
+        elChipStrip.innerHTML = allCats
+          .map((cat) => {
+            const active = state.category === cat;
+            return `<button type="button" class="chip${active ? ' active' : ''}" data-category="${esc(cat)}" role="tab" aria-selected="${active}">${esc(cat)}</button>`;
+          })
+          .join('');
+      }
+
+      function filterRecipes() {
+        const q = normalizeSearch(state.search.trim());
+        const cat = state.category;
+
+        return state.recipes.filter((recipe) => {
+          if (cat !== ALL_CATEGORY && !(Array.isArray(recipe.categories) && recipe.categories.includes(cat))) {
+            return false;
+          }
+          if (!q) return true;
+
+          if (normalizeSearch(recipe.title).includes(q)) return true;
+          if (Array.isArray(recipe.categories) && recipe.categories.some((c) => normalizeSearch(c).includes(q))) {
+            return true;
+          }
+          if (
+            Array.isArray(recipe.ingredients) &&
+            recipe.ingredients.some(
+              (ing) =>
+                normalizeSearch(ing.item).includes(q) || normalizeSearch(ing.notes).includes(q)
+            )
+          ) {
+            return true;
+          }
+          return false;
+        });
+      }
+
+      function renderGallery() {
+        const filtered = filterRecipes();
+        const total = state.recipes.length;
+
+        if (!state.loaded) {
+          elRecipeCount.textContent = 'Ładowanie książki…';
+          return;
+        }
+
+        if (total === 0) {
+          elRecipeCount.textContent = '0 przepisów';
+        } else if (filtered.length === total) {
+          elRecipeCount.textContent = `${total} ${pluralizeRecipes(total)}`;
+        } else {
+          elRecipeCount.textContent = `${filtered.length} z ${total} przepisów`;
+        }
+
+        if (filtered.length === 0) {
+          elRecipeGrid.innerHTML = '';
+          elGalleryEmpty.classList.remove('hidden');
+          if (total === 0) {
+            elEmptyTitle.textContent = 'Książka kucharska jest pusta';
+            elEmptyDesc.textContent = 'Wrzuć zdjęcia przepisów do folderu inbox/ i uruchom ingest.py, aby dodać pierwszy przepis.';
+            elResetFiltersBtn.classList.add('hidden');
+          } else {
+            elEmptyTitle.textContent = 'Brak pasujących przepisów';
+            elEmptyDesc.textContent = 'Spróbuj innego hasła lub wróć do kategorii Wszystkie.';
+            elResetFiltersBtn.classList.remove('hidden');
+          }
+          return;
+        }
+
+        elGalleryEmpty.classList.add('hidden');
+        elRecipeGrid.innerHTML = filtered
+          .map((recipe) => {
+            const mins = totalMinutes(recipe);
+            const timeBadge = mins > 0
+              ? `<span class="card-time-badge">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                  ${esc(formatDuration(mins))}
+                </span>`
+              : '';
+            const pills = (recipe.categories || [])
+              .slice(0, 2)
+              .map((cat) => `<span class="cat-pill">${esc(cat)}</span>`)
+              .join('');
+
+            return `
+              <a class="recipe-card" href="#/recipe/${encodeURIComponent(recipe.id)}" data-recipe-id="${esc(recipe.id)}">
+                <div class="card-media">
+                  <img src="${esc(recipe.thumbnail)}" alt="${esc(recipe.title)}" loading="lazy" decoding="async">
+                  ${timeBadge}
+                </div>
+                <div class="card-body">
+                  <h2 class="card-title">${esc(recipe.title)}</h2>
+                  <div class="pill-row">${pills}</div>
+                </div>
+              </a>
+            `;
+          })
+          .join('');
+      }
+
+      // ---------- Screen Wake Lock ----------
+      async function acquireWakeLock() {
+        if (!('wakeLock' in navigator) || !state.wakeLockEnabled) return;
+        try {
+          const sentinel = await navigator.wakeLock.request('screen');
+          state.wakeLockSentinel = sentinel;
+          state.wakeLockNote = '';
+          sentinel.addEventListener('release', () => {
+            if (state.wakeLockSentinel === sentinel) {
+              state.wakeLockSentinel = null;
+            }
+            updateWakeButtonUI();
+          });
+        } catch (_err) {
+          state.wakeLockNote = 'Nie udało się utrzymać włączonego ekranu na tym urządzeniu.';
+          state.wakeLockEnabled = false;
+        }
+        updateWakeButtonUI();
+      }
+
+      async function releaseWakeLock() {
+        if (state.wakeLockSentinel) {
+          try {
+            await state.wakeLockSentinel.release();
+          } catch (_err) {
+            // ignore
+          }
+          state.wakeLockSentinel = null;
+        }
+        updateWakeButtonUI();
+      }
+
+      function updateWakeButtonUI() {
+        const btn = document.getElementById('wake-btn');
+        if (!btn) return;
+        const supported = 'wakeLock' in navigator;
+        if (!supported) {
+          btn.disabled = true;
+          btn.classList.remove('active');
+          btn.setAttribute('aria-pressed', 'false');
+          btn.innerHTML = '<span>Blokada ekranu niedostępna</span>';
+          return;
+        }
+        btn.disabled = false;
+        btn.classList.toggle('active', state.wakeLockEnabled);
+        btn.setAttribute('aria-pressed', String(state.wakeLockEnabled));
+        const label = state.wakeLockEnabled ? 'Ekran włączony' : 'Nie wygaszaj ekranu';
+        btn.innerHTML = `
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span>${label}</span>
+        `;
+        const noteEl = document.getElementById('wake-note');
+        if (noteEl) {
+          noteEl.textContent = state.wakeLockNote;
+          noteEl.classList.toggle('hidden', !state.wakeLockNote);
+        }
+      }
+
+      // ---------- Timers ----------
+      function timerKey(recipeId, stepIdx) {
+        return `${recipeId}:${stepIdx}`;
+      }
+
+      function ensureAudioContext() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!state.audioCtx) state.audioCtx = new Ctx();
+          if (state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume().catch(() => {});
+          }
+          return state.audioCtx;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function playChime() {
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate([180, 100, 180, 100, 260]);
+          }
+        } catch (_err) {
+          // ignore
+        }
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [880, 1108.73, 1318.51];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.16 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.6);
+        });
+      }
+
+      function startTimerTick() {
+        if (state.timerInterval) return;
+        state.timerInterval = setInterval(() => {
+          const now = Date.now();
+          let anyActive = false;
+          let anyFinishedNow = false;
+
+          for (const t of Object.values(state.timers)) {
+            if (t.status === 'running') {
+              const rem = t.targetTime - now;
+              if (rem <= 0) {
+                t.remainingMs = 0;
+                t.targetTime = null;
+                t.status = 'done';
+                anyFinishedNow = true;
+              } else {
+                t.remainingMs = rem;
+                anyActive = true;
+              }
+            } else if (t.status === 'paused' || t.status === 'done') {
+              anyActive = true;
+            }
+          }
+
+          if (anyFinishedNow) {
+            playChime();
+          }
+
+          updateTimerButtonsInDOM();
+          renderTimersDock();
+
+          if (!anyActive) {
+            clearInterval(state.timerInterval);
+            state.timerInterval = null;
+          }
+        }, 250);
+      }
+
+      function toggleStepTimer(recipe, stepIdx, minutes) {
+        ensureAudioContext();
+        const key = timerKey(recipe.id, stepIdx);
+        const existing = state.timers[key];
+        const durationMs = Math.round(Number(minutes) * 60 * 1000);
+
+        if (!existing || existing.status === 'done') {
+          state.timers[key] = {
+            key,
+            recipeId: recipe.id,
+            recipeTitle: recipe.title,
+            stepIdx,
+            durationMs,
+            remainingMs: durationMs,
+            targetTime: Date.now() + durationMs,
+            status: 'running',
+          };
+        } else if (existing.status === 'running') {
+          existing.remainingMs = Math.max(0, existing.targetTime - Date.now());
+          existing.targetTime = null;
+          existing.status = 'paused';
+        } else if (existing.status === 'paused') {
+          existing.targetTime = Date.now() + existing.remainingMs;
+          existing.status = 'running';
+        }
+
+        startTimerTick();
+        updateTimerButtonsInDOM();
+        renderTimersDock();
+      }
+
+      function resetStepTimer(recipeId, stepIdx) {
+        const key = timerKey(recipeId, stepIdx);
+        delete state.timers[key];
+        updateTimerButtonsInDOM();
+        renderTimersDock();
+      }
+
+      function updateTimerButtonsInDOM() {
+        if (!state.activeRecipeId) return;
+        const buttons = elDetailRoot.querySelectorAll('[data-timer-step]');
+        buttons.forEach((btn) => {
+          const stepIdx = Number(btn.dataset.timerStep);
+          const minutes = Number(btn.dataset.timerMinutes);
+          const key = timerKey(state.activeRecipeId, stepIdx);
+          const t = state.timers[key];
+          const resetBtn = elDetailRoot.querySelector(`[data-timer-reset="${stepIdx}"]`);
+
+          btn.classList.remove('running', 'paused', 'done');
+          if (!t) {
+            btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg><span>${esc(formatDuration(minutes))}</span>`;
+            if (resetBtn) resetBtn.classList.add('hidden');
+          } else if (t.status === 'running') {
+            btn.classList.add('running');
+            btn.innerHTML = `<span>⏸ ${esc(formatCountdown(t.remainingMs))}</span>`;
+            if (resetBtn) resetBtn.classList.remove('hidden');
+          } else if (t.status === 'paused') {
+            btn.classList.add('paused');
+            btn.innerHTML = `<span>▶ ${esc(formatCountdown(t.remainingMs))}</span>`;
+            if (resetBtn) resetBtn.classList.remove('hidden');
+          } else if (t.status === 'done') {
+            btn.classList.add('done');
+            btn.innerHTML = `<span>✓ Gotowe! Od nowa</span>`;
+            if (resetBtn) resetBtn.classList.remove('hidden');
+          }
+        });
+      }
+
+      function renderTimersDock() {
+        const list = Object.values(state.timers);
+        const hasTimers = list.length > 0;
+        elGalleryView.classList.toggle('has-timers', hasTimers);
+        elDetailView.classList.toggle('has-timers', hasTimers);
+
+        if (!hasTimers) {
+          elTimersDock.innerHTML = '';
+          return;
+        }
+
+        elTimersDock.innerHTML = list
+          .map((t) => {
+            const isDone = t.status === 'done';
+            const toggleLabel = isDone ? 'Od nowa' : t.status === 'running' ? 'Pauza' : 'Wznów';
+            const timeLabel = isDone ? 'Czas minął!' : formatCountdown(t.remainingMs);
+            return `
+              <div class="timer-toast${isDone ? ' done' : ''}" data-dock-key="${esc(t.key)}">
+                <div class="timer-toast-info">
+                  <div class="timer-toast-title">${esc(t.recipeTitle)} · Krok ${t.stepIdx + 1}</div>
+                  <div class="timer-toast-time">${esc(timeLabel)}</div>
+                </div>
+                <button type="button" class="timer-toast-action" data-dock-toggle="${esc(t.key)}">${toggleLabel}</button>
+                <button type="button" class="timer-toast-dismiss" data-dock-dismiss="${esc(t.key)}" aria-label="Zamknij minutnik">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // ---------- Recipe Detail Rendering ----------
+      function renderRecipeDetail(recipe) {
+        if (!recipe) {
+          elDetailRoot.innerHTML = `
+            <div class="detail-content empty-state" style="padding-top: 96px;">
+              <h2>Nie znaleziono przepisu</h2>
+              <p>Ten przepis mógł zostać usunięty lub jeszcze się nie zsynchronizował.</p>
+              <a class="btn-secondary" href="#/">Wróć do książki</a>
+            </div>
+          `;
+          return;
+        }
+
+        const checks = loadChecks(recipe.id);
+        const total = totalMinutes(recipe);
+        const baseServings = Number(recipe.servings) || 0;
+        const scaledServings = baseServings ? formatScaledNumber(baseServings * state.scale, false) : '';
+
+        const catPills = (recipe.categories || [])
+          .map((cat) => `<span class="cat-pill accent">${esc(cat)}</span>`)
+          .join('');
+
+        const metaParts = [];
+        if (recipe.prepMinutes) {
+          metaParts.push(`<span class="meta-badge">Przygotowanie <strong>${esc(formatDuration(recipe.prepMinutes))}</strong></span>`);
+        }
+        if (recipe.cookMinutes) {
+          metaParts.push(`<span class="meta-badge">Gotowanie <strong>${esc(formatDuration(recipe.cookMinutes))}</strong></span>`);
+        }
+        if (total > 0 && recipe.prepMinutes && recipe.cookMinutes) {
+          metaParts.push(`<span class="meta-badge">Łącznie <strong>${esc(formatDuration(total))}</strong></span>`);
+        }
+        if (baseServings > 0) {
+          metaParts.push(`<span class="meta-badge">Porcje <strong id="scaled-servings">${esc(scaledServings)}</strong></span>`);
+        }
+
+        const scalePresets = [0.5, 1, 2];
+        const presetHtml = scalePresets
+          .map((m) => `<button type="button" class="scale-btn${Math.abs(state.scale - m) < 0.001 ? ' active' : ''}" data-scale-preset="${m}">${m}&times;</button>`)
+          .join('');
+
+        const ingHtml = (recipe.ingredients || [])
+          .map((ing, idx) => {
+            const isChecked = !!checks.ingredients[idx];
+            const scaledAmt = formatScaledQuantity(ing.amount, ing.unit, state.scale);
+            const qtyLabel = [scaledAmt, ing.unit].filter(Boolean).join(' ');
+            const hasOrig = ing.originalUnit && String(ing.originalUnit).trim();
+            const origAmt = hasOrig ? formatScaledQuantity(ing.originalAmount, ing.originalUnit, state.scale) : '';
+            const origLabel = hasOrig ? [origAmt, ing.originalUnit].filter(Boolean).join(' ') : '';
+
+            return `
+              <li class="ingredient-item${isChecked ? ' checked' : ''}" data-ing-idx="${idx}">
+                <button type="button" class="ingredient-btn" role="checkbox" aria-checked="${isChecked}">
+                  <span class="checkbox-circle" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  </span>
+                  <span class="ingredient-text">
+                    ${qtyLabel ? `<span class="ing-qty" data-ing-qty="${idx}">${esc(qtyLabel)}</span> ` : ''}
+                    ${origLabel ? `<span class="ing-orig" data-ing-orig="${idx}">(${esc(origLabel)})</span>` : ''}
+                    <span class="ing-name">${esc(ing.item)}</span>${ing.notes ? `<span class="ing-notes">, ${esc(ing.notes)}</span>` : ''}
+                  </span>
+                </button>
+              </li>
+            `;
+          })
+          .join('');
+
+        const stepsHtml = (recipe.steps || [])
+          .map((step, idx) => {
+            const isDone = !!checks.steps[idx];
+            const hasTimer = step.timerMinutes && Number(step.timerMinutes) > 0;
+            return `
+              <li class="step-card${isDone ? ' completed' : ''}" data-step-idx="${idx}">
+                <div class="step-num" aria-hidden="true">${idx + 1}</div>
+                <div class="step-body">
+                  <p class="step-text">${esc(step.text)}</p>
+                  ${
+                    hasTimer
+                      ? `<div class="step-timer-row">
+                          <button type="button" class="timer-btn" data-timer-step="${idx}" data-timer-minutes="${esc(step.timerMinutes)}"></button>
+                          <button type="button" class="timer-reset-btn hidden" data-timer-reset="${idx}">Resetuj</button>
+                        </div>`
+                      : ''
+                  }
+                </div>
+              </li>
+            `;
+          })
+          .join('');
+
+        elDetailRoot.innerHTML = `
+          <div class="detail-hero">
+            <img src="${esc(recipe.thumbnail)}" alt="${esc(recipe.title)}">
+            <div class="detail-hero-scrim" aria-hidden="true"></div>
+          </div>
+
+          <div class="detail-content">
+            <header class="detail-header">
+              <div class="pill-row">${catPills}</div>
+              <h1 class="detail-title">${esc(recipe.title)}</h1>
+              <div class="meta-badges">${metaParts.join('')}</div>
+            </header>
+
+            <div class="kitchen-bar">
+              <div class="scaler-group" aria-label="Przelicznik porcji">
+                <div class="scaler-presets">${presetHtml}</div>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn" id="scale-dec" aria-label="Zmniejsz skalę">&minus;</button>
+                  <span class="stepper-val" id="scale-val">${state.scale}&times;</span>
+                  <button type="button" class="stepper-btn" id="scale-inc" aria-label="Zwiększ skalę">+</button>
+                </div>
+              </div>
+              <button type="button" id="wake-btn" class="wake-btn" aria-pressed="false">Nie wygaszaj ekranu</button>
+            </div>
+            <p id="wake-note" class="notice-bar hidden"></p>
+
+            <div class="recipe-columns">
+              <section aria-labelledby="ingredients-heading">
+                <div class="section-head">
+                  <h2 id="ingredients-heading" class="section-title">Składniki</h2>
+                  <button type="button" id="clear-checks-btn" class="clear-checks-btn">Wyczyść zaznaczenia</button>
+                </div>
+                <ul class="ingredient-list">${ingHtml}</ul>
+              </section>
+
+              <section aria-labelledby="steps-heading">
+                <div class="section-head">
+                  <h2 id="steps-heading" class="section-title">Przygotowanie</h2>
+                </div>
+                <ol class="step-list">${stepsHtml}</ol>
+              </section>
+            </div>
+          </div>
+        `;
+
+        updateScaleUI(recipe);
+        updateWakeButtonUI();
+        updateTimerButtonsInDOM();
+      }
+
+      function updateScaleUI(recipe) {
+        const valEl = document.getElementById('scale-val');
+        const decBtn = document.getElementById('scale-dec');
+        const incBtn = document.getElementById('scale-inc');
+        const servingsEl = document.getElementById('scaled-servings');
+
+        if (valEl) valEl.textContent = `${state.scale}×`;
+        if (decBtn) decBtn.disabled = state.scale <= 0.5;
+        if (incBtn) incBtn.disabled = state.scale >= 10;
+
+        if (servingsEl && recipe.servings) {
+          servingsEl.textContent = formatScaledNumber(Number(recipe.servings) * state.scale, false);
+        }
+
+        elDetailRoot.querySelectorAll('[data-scale-preset]').forEach((btn) => {
+          const preset = Number(btn.dataset.scalePreset);
+          btn.classList.toggle('active', Math.abs(state.scale - preset) < 0.001);
+        });
+
+        (recipe.ingredients || []).forEach((ing, idx) => {
+          const qtyEl = elDetailRoot.querySelector(`[data-ing-qty="${idx}"]`);
+          if (qtyEl) {
+            const scaledAmt = formatScaledQuantity(ing.amount, ing.unit, state.scale);
+            qtyEl.textContent = [scaledAmt, ing.unit].filter(Boolean).join(' ');
+          }
+          const origEl = elDetailRoot.querySelector(`[data-ing-orig="${idx}"]`);
+          if (origEl && ing.originalUnit) {
+            const origAmt = formatScaledQuantity(ing.originalAmount, ing.originalUnit, state.scale);
+            origEl.textContent = `(${[origAmt, ing.originalUnit].filter(Boolean).join(' ')})`;
+          }
+        });
+      }
+
+      // ---------- Hash Routing ----------
+      function parseHash() {
+        const hash = window.location.hash || '#/';
+        const match = hash.match(/^#\/recipe\/([^/?#]+)/);
+        if (match) {
+          return { view: 'recipe', id: decodeURIComponent(match[1]) };
+        }
+        return { view: 'gallery', id: null };
+      }
+
+      function applyRoute() {
+        const route = parseHash();
+        if (route.view === 'recipe') {
+          if (!state.activeRecipeId) {
+            state.galleryScrollY = window.scrollY || 0;
+          }
+          const changingRecipe = state.activeRecipeId !== route.id;
+          state.activeRecipeId = route.id;
+          if (changingRecipe) {
+            state.scale = 1;
+            state.wakeLockNote = '';
+          }
+
+          elGalleryView.classList.add('hidden');
+          elInstallTip.classList.add('hidden');
+          elDetailView.classList.remove('hidden');
+
+          if (state.loaded) {
+            const recipe = getRecipeById(route.id);
+            document.title = recipe ? `${recipe.title} · Książka kucharska` : 'Książka kucharska';
+            renderRecipeDetail(recipe);
+          } else {
+            elDetailRoot.innerHTML = '<div class="loading-shell">Ładowanie przepisu&hellip;</div>';
+          }
+          window.scrollTo(0, 0);
+        } else {
+          if (state.wakeLockEnabled) {
+            state.wakeLockEnabled = false;
+            releaseWakeLock();
+          }
+          state.activeRecipeId = null;
+          document.title = 'Książka kucharska';
+          elDetailView.classList.add('hidden');
+          elGalleryView.classList.remove('hidden');
+          maybeShowInstallTip();
+          renderGallery();
+          requestAnimationFrame(() => window.scrollTo(0, state.galleryScrollY));
+        }
+      }
+
+      // ---------- Event Listeners ----------
+      elSearchInput.addEventListener('input', () => {
+        state.search = elSearchInput.value;
+        elSearchClear.classList.toggle('hidden', !state.search);
+        renderGallery();
+      });
+
+      elSearchClear.addEventListener('click', () => {
+        state.search = '';
+        elSearchInput.value = '';
+        elSearchClear.classList.add('hidden');
+        elSearchInput.focus();
+        renderGallery();
+      });
+
+      elChipStrip.addEventListener('click', (event) => {
+        const chip = event.target.closest('[data-category]');
+        if (!chip) return;
+        state.category = chip.dataset.category;
+        renderChips();
+        renderGallery();
+      });
+
+      elResetFiltersBtn.addEventListener('click', () => {
+        state.search = '';
+        state.category = ALL_CATEGORY;
+        elSearchInput.value = '';
+        elSearchClear.classList.add('hidden');
+        renderChips();
+        renderGallery();
+      });
+
+      elRecipeGrid.addEventListener('click', (event) => {
+        const card = event.target.closest('.recipe-card');
+        if (card) {
+          state.cameFromGallery = true;
+          state.galleryScrollY = window.scrollY || 0;
+        }
+      });
+
+      elBackBtn.addEventListener('click', () => {
+        if (state.cameFromGallery && window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.hash = '#/';
+        }
+      });
+
+      elDetailRoot.addEventListener('click', (event) => {
+        const recipe = getRecipeById(state.activeRecipeId);
+        if (!recipe) return;
+
+        // Preset scaler buttons
+        const presetBtn = event.target.closest('[data-scale-preset]');
+        if (presetBtn) {
+          state.scale = Number(presetBtn.dataset.scalePreset);
+          updateScaleUI(recipe);
+          return;
+        }
+
+        // Stepper buttons
+        if (event.target.closest('#scale-dec')) {
+          state.scale = Math.max(0.5, Math.round((state.scale - 0.5) * 10) / 10);
+          updateScaleUI(recipe);
+          return;
+        }
+        if (event.target.closest('#scale-inc')) {
+          state.scale = Math.min(10, Math.round((state.scale + 0.5) * 10) / 10);
+          updateScaleUI(recipe);
+          return;
+        }
+
+        // Wake Lock toggle
+        if (event.target.closest('#wake-btn')) {
+          if (state.wakeLockEnabled) {
+            state.wakeLockEnabled = false;
+            releaseWakeLock();
+          } else {
+            state.wakeLockEnabled = true;
+            acquireWakeLock();
+          }
+          return;
+        }
+
+        // Clear checks (both ingredients & steps for current recipe)
+        if (event.target.closest('#clear-checks-btn')) {
+          saveChecks(recipe.id, { ingredients: {}, steps: {} });
+          elDetailRoot.querySelectorAll('.ingredient-item').forEach((li) => {
+            li.classList.remove('checked');
+            const b = li.querySelector('[role="checkbox"]');
+            if (b) b.setAttribute('aria-checked', 'false');
+          });
+          elDetailRoot.querySelectorAll('.step-card').forEach((li) => {
+            li.classList.remove('completed');
+          });
+          return;
+        }
+
+        // Ingredient check toggle
+        const ingLi = event.target.closest('.ingredient-item');
+        if (ingLi) {
+          const idx = Number(ingLi.dataset.ingIdx);
+          const checks = loadChecks(recipe.id);
+          const next = !checks.ingredients[idx];
+          if (next) checks.ingredients[idx] = true;
+          else delete checks.ingredients[idx];
+          saveChecks(recipe.id, checks);
+          ingLi.classList.toggle('checked', next);
+          const b = ingLi.querySelector('[role="checkbox"]');
+          if (b) b.setAttribute('aria-checked', String(next));
+          return;
+        }
+
+        // Timer reset button (stop propagation before step toggle)
+        const resetTimerBtn = event.target.closest('[data-timer-reset]');
+        if (resetTimerBtn) {
+          event.stopPropagation();
+          resetStepTimer(recipe.id, Number(resetTimerBtn.dataset.timerReset));
+          return;
+        }
+
+        // Timer start/pause/restart button
+        const timerBtn = event.target.closest('[data-timer-step]');
+        if (timerBtn) {
+          event.stopPropagation();
+          toggleStepTimer(
+            recipe,
+            Number(timerBtn.dataset.timerStep),
+            Number(timerBtn.dataset.timerMinutes)
+          );
+          return;
+        }
+
+        // Step complete toggle
+        const stepCard = event.target.closest('.step-card');
+        if (stepCard) {
+          const idx = Number(stepCard.dataset.stepIdx);
+          const checks = loadChecks(recipe.id);
+          const next = !checks.steps[idx];
+          if (next) checks.steps[idx] = true;
+          else delete checks.steps[idx];
+          saveChecks(recipe.id, checks);
+          stepCard.classList.toggle('completed', next);
+        }
+      });
+
+      elTimersDock.addEventListener('click', (event) => {
+        const dismissBtn = event.target.closest('[data-dock-dismiss]');
+        if (dismissBtn) {
+          delete state.timers[dismissBtn.dataset.dockDismiss];
+          updateTimerButtonsInDOM();
+          renderTimersDock();
+          return;
+        }
+
+        const toggleBtn = event.target.closest('[data-dock-toggle]');
+        if (toggleBtn) {
+          const t = state.timers[toggleBtn.dataset.dockToggle];
+          if (!t) return;
+          ensureAudioContext();
+          if (t.status === 'done') {
+            t.remainingMs = t.durationMs;
+            t.targetTime = Date.now() + t.durationMs;
+            t.status = 'running';
+          } else if (t.status === 'running') {
+            t.remainingMs = Math.max(0, t.targetTime - Date.now());
+            t.targetTime = null;
+            t.status = 'paused';
+          } else {
+            t.targetTime = Date.now() + t.remainingMs;
+            t.status = 'running';
+          }
+          startTimerTick();
+          updateTimerButtonsInDOM();
+          renderTimersDock();
+        }
+      });
+
+      window.addEventListener('hashchange', applyRoute);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (state.wakeLockEnabled && state.activeRecipeId && !state.wakeLockSentinel) {
+            acquireWakeLock();
+          }
+          if (navigator.onLine) {
+            requestCatalogSync();
+          }
+          updateTimerButtonsInDOM();
+          renderTimersDock();
+        }
+      });
+
+      window.addEventListener('online', () => {
+        requestCatalogSync();
+      });
+
+      window.addEventListener('offline', () => {
+        if (state.syncState !== 'updated') {
+          setSyncState('offline');
+        }
+      });
+
+      // ---------- Data Loading & Service Worker ----------
+      function requestCatalogSync() {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: 'SYNC_CATALOG' });
+        }
+      }
+
+      async function loadCatalog() {
+        try {
+          const resp = await fetch('./recipes.json');
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          if (Array.isArray(data)) {
+            state.recipes = data;
+          }
+          state.loaded = true;
+          if (state.syncState === 'syncing') {
+            setSyncState(navigator.onLine ? 'ready' : 'offline');
+          }
+        } catch (_err) {
+          state.loaded = true;
+          if (state.syncState !== 'updated') {
+            setSyncState('offline');
+          }
+        }
+
+        renderChips();
+        if (state.activeRecipeId) {
+          const recipe = getRecipeById(state.activeRecipeId);
+          document.title = recipe ? `${recipe.title} · Książka kucharska` : 'Książka kucharska';
+          renderRecipeDetail(recipe);
+        } else {
+          renderGallery();
+        }
+      }
+
+      function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          const msg = event.data;
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'CATALOG_UPDATED') {
+            state.pendingReload = true;
+            setSyncState('updated');
+          } else if (msg.type === 'OFFLINE_READY' || msg.type === 'THUMBNAILS_SYNCED') {
+            if (!state.pendingReload && state.syncState !== 'updated') {
+              setSyncState(navigator.onLine ? 'ready' : 'offline');
+            }
+          } else if (msg.type === 'OFFLINE') {
+            if (!state.pendingReload && state.syncState !== 'updated') {
+              setSyncState('offline');
+            }
+          }
+        });
+
+        window.addEventListener('load', async () => {
+          try {
+            const reg = await navigator.serviceWorker.register('./sw.js');
+            state.swRegistration = reg;
+
+            reg.addEventListener('updatefound', () => {
+              const installing = reg.installing;
+              if (!installing) return;
+              installing.addEventListener('statechange', () => {
+                if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                  state.pendingReload = true;
+                  setSyncState('updated');
+                }
+              });
+            });
+          } catch (_err) {
+            // SW registration unavailable (e.g. non-HTTPS non-localhost origin)
+            if (!navigator.onLine) setSyncState('offline');
+          }
+        });
+      }
+
+      function requestPersistentStorage() {
+        if (navigator.storage && typeof navigator.storage.persist === 'function') {
+          navigator.storage.persist().catch(() => {});
+        }
+      }
+
+      // ---------- Boot ----------
+      renderChips();
+      applyRoute();
+      maybeShowInstallTip();
+      requestPersistentStorage();
+      registerServiceWorker();
+      loadCatalog();
+    })();
+  </script>
+</body>
+</html>

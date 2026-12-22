@@ -1,0 +1,19 @@
+# Local workspace folders (keep directory placeholders only)
+inbox/*
+!inbox/.gitkeep
+archive/*
+!archive/.gitkeep
+failed/*
+!failed/.gitkeep
+
+# Temporary thumbnails during ingestion
+site/img/.tmp-*.webp
+site/.recipes.*.tmp
+
+# Python & tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.DS_Store

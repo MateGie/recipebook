@@ -1,0 +1,348 @@
+[
+  {
+    "title": "Brown Butter Chocolate Chip Cookies",
+    "categories": [
+      "Wypieki",
+      "Desery"
+    ],
+    "servings": 24,
+    "prepMinutes": 20,
+    "cookMinutes": 12,
+    "ingredients": [
+      {
+        "amount": 225,
+        "unit": "g",
+        "item": "unsalted butter",
+        "notes": "cut into pieces",
+        "originalAmount": 1,
+        "originalUnit": "cup"
+      },
+      {
+        "amount": 200,
+        "unit": "g",
+        "item": "dark brown sugar",
+        "notes": "packed",
+        "originalAmount": 1,
+        "originalUnit": "cup"
+      },
+      {
+        "amount": 100,
+        "unit": "g",
+        "item": "granulated sugar",
+        "notes": null,
+        "originalAmount": 0.5,
+        "originalUnit": "cup"
+      },
+      {
+        "amount": 2,
+        "unit": "",
+        "item": "large eggs",
+        "notes": "room temperature",
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 10,
+        "unit": "ml",
+        "item": "vanilla extract",
+        "notes": null,
+        "originalAmount": 2,
+        "originalUnit": "tsp"
+      },
+      {
+        "amount": 280,
+        "unit": "g",
+        "item": "all-purpose flour",
+        "notes": "spooned and leveled",
+        "originalAmount": 2.25,
+        "originalUnit": "cup"
+      },
+      {
+        "amount": 5,
+        "unit": "g",
+        "item": "baking soda",
+        "notes": null,
+        "originalAmount": 1,
+        "originalUnit": "tsp"
+      },
+      {
+        "amount": 4,
+        "unit": "g",
+        "item": "kosher salt",
+        "notes": "plus flaky salt for topping",
+        "originalAmount": 0.75,
+        "originalUnit": "tsp"
+      },
+      {
+        "amount": 285,
+        "unit": "g",
+        "item": "dark chocolate chunks",
+        "notes": "roughly chopped, 60-70% cacao",
+        "originalAmount": 10,
+        "originalUnit": "oz"
+      }
+    ],
+    "steps": [
+      {
+        "text": "Melt the butter in a light-colored saucepan over medium heat, swirling occasionally, until it foams and smells nutty with deep amber milk solids.",
+        "timerMinutes": 5
+      },
+      {
+        "text": "Transfer the brown butter to a large heatproof bowl and let it cool slightly until warm rather than hot.",
+        "timerMinutes": 10
+      },
+      {
+        "text": "Whisk in the brown sugar and granulated sugar until glossy, then whisk in the eggs one at a time followed by the vanilla extract.",
+        "timerMinutes": null
+      },
+      {
+        "text": "Fold in the flour, baking soda, and salt until a few streaks remain, then fold in the chocolate chunks. Chill the dough if you prefer thicker cookies.",
+        "timerMinutes": 30
+      },
+      {
+        "text": "Preheat the oven to 175°C (350°F) and line two baking sheets with parchment paper. Scoop 3-tablespoon mounds spaced 5 cm apart.",
+        "timerMinutes": null
+      },
+      {
+        "text": "Bake until the edges are crisp and golden brown while the centers look slightly soft. Finish immediately with flaky sea salt.",
+        "timerMinutes": 11
+      }
+    ],
+    "id": "brown-butter-chocolate-chip-cookies",
+    "thumbnail": "img/brown-butter-chocolate-chip-cookies.webp",
+    "sourceHash": "822c90321a3ce86e58c25e07b6aafd57ce8c2f46e75a54cb70668c7499a752e3",
+    "addedAt": "2026-12-20T18:30:00Z"
+  },
+  {
+    "title": "Kurczak paprykowy z kluskami",
+    "categories": [
+      "Obiad i kolacja"
+    ],
+    "servings": 4,
+    "prepMinutes": 15,
+    "cookMinutes": 45,
+    "ingredients": [
+      {
+        "amount": 1,
+        "unit": "kg",
+        "item": "udek z kurczaka",
+        "notes": "ze skórą i kością, posolonych",
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 2,
+        "unit": "szt.",
+        "item": "cebule",
+        "notes": "drobno posiekane",
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 2,
+        "unit": "ząbki",
+        "item": "czosnku",
+        "notes": "przeciśnięte przez praskę",
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 30,
+        "unit": "g",
+        "item": "masła klarowanego lub oleju",
+        "notes": null,
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 20,
+        "unit": "g",
+        "item": "słodkiej papryki mielonej",
+        "notes": "najlepiej węgierskiej",
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 1,
+        "unit": "szt.",
+        "item": "papryka czerwona",
+        "notes": "pokrojona w kostkę",
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 1,
+        "unit": "szt.",
+        "item": "pomidor",
+        "notes": "sparzony, obrany i pokrojony w kostkę",
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 250,
+        "unit": "ml",
+        "item": "bulionu drobiowego",
+        "notes": null,
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 200,
+        "unit": "g",
+        "item": "śmietany 18%",
+        "notes": "w temperaturze pokojowej",
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 20,
+        "unit": "g",
+        "item": "mąki pszennej",
+        "notes": "do zagęszczenia sosu",
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 1,
+        "unit": "pęczek",
+        "item": "natki pietruszki",
+        "notes": "do podania",
+        "originalAmount": null,
+        "originalUnit": null
+      }
+    ],
+    "steps": [
+      {
+        "text": "W szerokim garnku rozgrzej tłuszcz i na małym ogniu zeszklij drobno posiekaną cebulę ze szczyptą soli, często mieszając.",
+        "timerMinutes": 10
+      },
+      {
+        "text": "Dodaj czosnek, pokrojoną paprykę i pomidora. Duś razem, aż warzywa zmiękną i utworzą gęstą bazę.",
+        "timerMinutes": 5
+      },
+      {
+        "text": "Zdejmij garnek z ognia, wsyp słodką paprykę i dokładnie wymieszaj, żeby się nie przypaliła. Natychmiast wlej część bulionu.",
+        "timerMinutes": null
+      },
+      {
+        "text": "Włóż posolone udka kurczaka, dolej resztę bulionu, przykryj i duś na małym ogniu do pełnej miękkości mięsa.",
+        "timerMinutes": 35
+      },
+      {
+        "text": "Wyjmij mięso na talerz. Śmietanę wymieszaj z mąką na gładko, zahartuj kilkoma łyżkami gorącego sosu, wlej do garnka i zagotuj, aż sos zgęstnieje.",
+        "timerMinutes": 3
+      },
+      {
+        "text": "Włóż kurczaka z powrotem do sosu, posyp świeżą natką pietruszki i podawaj na gorąco z kluskami kładzionymi.",
+        "timerMinutes": null
+      }
+    ],
+    "id": "kurczak-paprykowy",
+    "thumbnail": "img/kurczak-paprykowy.webp",
+    "sourceHash": "ebed6ccc433be54f78ca2eea84fa718e4898a791b13d4a25d3b5b01b552db72d",
+    "addedAt": "2026-12-18T12:15:00Z"
+  },
+  {
+    "title": "Krem z pieczonych pomidorów z bazylią",
+    "categories": [
+      "Zupy",
+      "Wegetariańskie",
+      "Szybkie"
+    ],
+    "servings": 4,
+    "prepMinutes": 10,
+    "cookMinutes": 25,
+    "ingredients": [
+      {
+        "amount": 900,
+        "unit": "g",
+        "item": "pomidorów śliwkowych",
+        "notes": "przekrojonych na pół",
+        "originalAmount": 2,
+        "originalUnit": "lb"
+      },
+      {
+        "amount": 1,
+        "unit": "szt.",
+        "item": "średnia cebula żółta",
+        "notes": "pokrojona w ćwiartki",
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 4,
+        "unit": "ząbki",
+        "item": "czosnku",
+        "notes": "w łupinach",
+        "originalAmount": null,
+        "originalUnit": null
+      },
+      {
+        "amount": 45,
+        "unit": "ml",
+        "item": "oliwy z oliwek extra virgin",
+        "notes": "plus trochę do skropienia",
+        "originalAmount": 3,
+        "originalUnit": "tbsp"
+      },
+      {
+        "amount": 480,
+        "unit": "ml",
+        "item": "bulionu warzywnego",
+        "notes": null,
+        "originalAmount": 2,
+        "originalUnit": "cup"
+      },
+      {
+        "amount": 15,
+        "unit": "g",
+        "item": "świeżych liści bazylii",
+        "notes": "luźno ułożonych",
+        "originalAmount": 0.5,
+        "originalUnit": "cup"
+      },
+      {
+        "amount": 60,
+        "unit": "ml",
+        "item": "śmietanki 30%",
+        "notes": "opcjonalnie do podania",
+        "originalAmount": 0.25,
+        "originalUnit": "cup"
+      },
+      {
+        "amount": 5,
+        "unit": "g",
+        "item": "soli morskiej",
+        "notes": "oraz świeżo mielony czarny pieprz",
+        "originalAmount": 1,
+        "originalUnit": "tsp"
+      }
+    ],
+    "steps": [
+      {
+        "text": "Rozgrzej piekarnik do 200°C (400°F). Na blasze wymieszaj połówki pomidorów, ćwiartki cebuli i ząbki czosnku z oliwą, solą i pieprzem.",
+        "timerMinutes": null
+      },
+      {
+        "text": "Piecz, aż brzegi pomidorów lekko się skarmelizują, a cebula będzie miękka.",
+        "timerMinutes": 20
+      },
+      {
+        "text": "Wyciśnij upieczony czosnek z łupin i przełóż wszystkie warzywa razem z sokiem z blachy do blendera. Dodaj bulion warzywny oraz świeżą bazylię.",
+        "timerMinutes": null
+      },
+      {
+        "text": "Zblenduj na idealnie gładki krem, a następnie podgrzej delikatnie w garnku i dopraw do smaku.",
+        "timerMinutes": 5
+      },
+      {
+        "text": "Nalej do ciepłych misek, wykończ kleksem śmietanki lub odrobiną oliwy i podawaj z chrupiącymi grzankami.",
+        "timerMinutes": null
+      }
+    ],
+    "id": "krem-z-pieczonych-pomidorow",
+    "thumbnail": "img/krem-z-pieczonych-pomidorow.webp",
+    "sourceHash": "ee187c5c1550078332d1a4b62f132ce76c3e9e97ad2f3859b894895369b527d4",
+    "addedAt": "2026-12-15T19:00:00Z"
+  }
+]
