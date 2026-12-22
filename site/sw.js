@@ -1,7 +1,7 @@
 /* Recipe Book Service Worker — offline-first split caching & eager WebP precaching */
 'use strict';
 
-const SHELL_CACHE = 'recipebook-shell-v5';
+const SHELL_CACHE = 'recipebook-shell-v6';
 const DATA_CACHE = 'recipebook-data-v1';
 const IMG_CACHE = 'recipebook-img-v1';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, DATA_CACHE, IMG_CACHE]);
