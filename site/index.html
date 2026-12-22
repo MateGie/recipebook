@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Przepisy">
   <meta name="theme-color" content="#FAF8F5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Osobista książka kucharska offline z lokalnym importem ze zdjęć.">
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <title>Książka kucharska</title>
@@ -169,10 +170,6 @@
       padding-bottom: calc(36px + var(--safe-bottom));
     }
 
-    .gallery-view.has-timers {
-      padding-bottom: calc(116px + var(--safe-bottom));
-    }
-
     .gallery-header {
       padding-top: calc(18px + var(--safe-top));
       padding-bottom: 10px;
@@ -238,13 +235,18 @@
       animation: pulse 1.2s ease-in-out infinite;
     }
 
-    .sync-pill[data-state="offline"] {
+    .sync-pill[data-state="offline"],
+    .sync-pill[data-state="insecure"] {
       color: var(--warn);
       background: var(--warn-soft);
       border-color: transparent;
     }
-    .sync-pill[data-state="offline"] .sync-pill-dot {
+    .sync-pill[data-state="offline"] .sync-pill-dot,
+    .sync-pill[data-state="insecure"] .sync-pill-dot {
       background: var(--warn);
+    }
+    .sync-pill[data-state="insecure"] {
+      cursor: default;
     }
 
     .sync-pill[data-state="updated"] {
@@ -519,10 +521,6 @@
     /* ---------- Recipe Detail View ---------- */
     .detail-view {
       padding-bottom: calc(56px + var(--safe-bottom));
-    }
-
-    .detail-view.has-timers {
-      padding-bottom: calc(136px + var(--safe-bottom));
     }
 
     .detail-hero {
@@ -927,138 +925,6 @@
       text-decoration: line-through;
     }
 
-    .step-timer-row {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .timer-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      min-height: 40px;
-      padding: 0 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(194, 83, 43, 0.35);
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.88rem;
-      font-weight: 700;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .timer-btn.running {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .timer-btn.paused {
-      background: var(--warn-soft);
-      border-color: var(--warn);
-      color: var(--warn);
-    }
-
-    .timer-btn.done {
-      background: var(--sage);
-      border-color: var(--sage);
-      color: #fff;
-      animation: pulse 1s ease-in-out infinite;
-    }
-
-    .timer-reset-btn {
-      min-height: 40px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    /* ---------- Floating Active Timers Dock ---------- */
-    .timers-dock {
-      position: fixed;
-      left: max(12px, var(--safe-left));
-      right: max(12px, var(--safe-right));
-      bottom: calc(12px + var(--safe-bottom));
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 520px;
-      margin: 0 auto;
-      pointer-events: none;
-    }
-
-    .timer-toast {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px 10px 14px;
-      border-radius: 16px;
-      background: #221D1A;
-      color: #FAF8F5;
-      box-shadow: var(--shadow-md);
-      font-size: 0.9rem;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .timer-toast {
-        background: #2D2621;
-        border: 1px solid #453B34;
-      }
-    }
-
-    .timer-toast.done {
-      background: var(--sage);
-      color: #fff;
-    }
-
-    .timer-toast-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .timer-toast-title {
-      font-size: 0.78rem;
-      opacity: 0.82;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .timer-toast-time {
-      font-size: 1.08rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .timer-toast-action {
-      min-width: 40px;
-      min-height: 36px;
-      padding: 0 11px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    .timer-toast-dismiss {
-      min-width: 36px;
-      min-height: 36px;
-      border-radius: 999px;
-      display: grid;
-      place-items: center;
-      color: rgba(255, 255, 255, 0.8);
-    }
-
     /* Toast notice (Wake Lock unavailable etc.) */
     .notice-bar {
       margin-top: -14px;
@@ -1161,9 +1027,6 @@
     <div id="detail-root"></div>
   </section>
 
-  <!-- Floating Active Timers Dock -->
-  <div id="timers-dock" class="timers-dock" aria-live="polite"></div>
-
   <script>
     (() => {
       'use strict';
@@ -1210,12 +1073,10 @@
         syncState: navigator.onLine ? 'syncing' : 'offline',
         pendingReload: false,
         swRegistration: null,
+        swReady: false,
         wakeLockEnabled: false,
         wakeLockSentinel: null,
         wakeLockNote: '',
-        timers: {}, // key: `${recipeId}:${stepIdx}` -> timer object
-        timerInterval: null,
-        audioCtx: null,
       };
 
       // ---------- DOM References ----------
@@ -1236,7 +1097,6 @@
       const elEmptyTitle = document.getElementById('empty-title');
       const elEmptyDesc = document.getElementById('empty-desc');
       const elResetFiltersBtn = document.getElementById('reset-filters-btn');
-      const elTimersDock = document.getElementById('timers-dock');
 
       // ---------- Utilities ----------
       function esc(str) {
@@ -1330,15 +1190,6 @@
         return text;
       }
 
-      function formatCountdown(ms) {
-        const totalSec = Math.max(0, Math.ceil(ms / 1000));
-        const h = Math.floor(totalSec / 3600);
-        const m = Math.floor((totalSec % 3600) / 60);
-        const s = totalSec % 60;
-        const pad = (n) => String(n).padStart(2, '0');
-        return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
-      }
-
       function loadChecks(recipeId) {
         try {
           const raw = localStorage.getItem(STORAGE_PREFIX_CHECKS + recipeId);
@@ -1384,6 +1235,9 @@
             break;
           case 'offline':
             elSyncPillLabel.textContent = 'Tryb offline';
+            break;
+          case 'insecure':
+            elSyncPillLabel.textContent = 'Wymaga HTTPS';
             break;
           case 'updated':
             elSyncPillLabel.textContent = 'Zaktualizowano · Stuknij, aby odświeżyć';
@@ -1599,193 +1453,6 @@
         }
       }
 
-      // ---------- Timers ----------
-      function timerKey(recipeId, stepIdx) {
-        return `${recipeId}:${stepIdx}`;
-      }
-
-      function ensureAudioContext() {
-        try {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return null;
-          if (!state.audioCtx) state.audioCtx = new Ctx();
-          if (state.audioCtx.state === 'suspended') {
-            state.audioCtx.resume().catch(() => {});
-          }
-          return state.audioCtx;
-        } catch (_err) {
-          return null;
-        }
-      }
-
-      function playChime() {
-        try {
-          if (navigator.vibrate) {
-            navigator.vibrate([180, 100, 180, 100, 260]);
-          }
-        } catch (_err) {
-          // ignore
-        }
-        const ctx = ensureAudioContext();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const notes = [880, 1108.73, 1318.51];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-          gain.gain.setValueAtTime(0.0001, now + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.16 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 0.55);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + idx * 0.16);
-          osc.stop(now + idx * 0.16 + 0.6);
-        });
-      }
-
-      function startTimerTick() {
-        if (state.timerInterval) return;
-        state.timerInterval = setInterval(() => {
-          const now = Date.now();
-          let anyActive = false;
-          let anyFinishedNow = false;
-
-          for (const t of Object.values(state.timers)) {
-            if (t.status === 'running') {
-              const rem = t.targetTime - now;
-              if (rem <= 0) {
-                t.remainingMs = 0;
-                t.targetTime = null;
-                t.status = 'done';
-                anyFinishedNow = true;
-              } else {
-                t.remainingMs = rem;
-                anyActive = true;
-              }
-            } else if (t.status === 'paused' || t.status === 'done') {
-              anyActive = true;
-            }
-          }
-
-          if (anyFinishedNow) {
-            playChime();
-          }
-
-          updateTimerButtonsInDOM();
-          renderTimersDock();
-
-          if (!anyActive) {
-            clearInterval(state.timerInterval);
-            state.timerInterval = null;
-          }
-        }, 250);
-      }
-
-      function toggleStepTimer(recipe, stepIdx, minutes) {
-        ensureAudioContext();
-        const key = timerKey(recipe.id, stepIdx);
-        const existing = state.timers[key];
-        const durationMs = Math.round(Number(minutes) * 60 * 1000);
-
-        if (!existing || existing.status === 'done') {
-          state.timers[key] = {
-            key,
-            recipeId: recipe.id,
-            recipeTitle: recipe.title,
-            stepIdx,
-            durationMs,
-            remainingMs: durationMs,
-            targetTime: Date.now() + durationMs,
-            status: 'running',
-          };
-        } else if (existing.status === 'running') {
-          existing.remainingMs = Math.max(0, existing.targetTime - Date.now());
-          existing.targetTime = null;
-          existing.status = 'paused';
-        } else if (existing.status === 'paused') {
-          existing.targetTime = Date.now() + existing.remainingMs;
-          existing.status = 'running';
-        }
-
-        startTimerTick();
-        updateTimerButtonsInDOM();
-        renderTimersDock();
-      }
-
-      function resetStepTimer(recipeId, stepIdx) {
-        const key = timerKey(recipeId, stepIdx);
-        delete state.timers[key];
-        updateTimerButtonsInDOM();
-        renderTimersDock();
-      }
-
-      function updateTimerButtonsInDOM() {
-        if (!state.activeRecipeId) return;
-        const buttons = elDetailRoot.querySelectorAll('[data-timer-step]');
-        buttons.forEach((btn) => {
-          const stepIdx = Number(btn.dataset.timerStep);
-          const minutes = Number(btn.dataset.timerMinutes);
-          const key = timerKey(state.activeRecipeId, stepIdx);
-          const t = state.timers[key];
-          const resetBtn = elDetailRoot.querySelector(`[data-timer-reset="${stepIdx}"]`);
-
-          btn.classList.remove('running', 'paused', 'done');
-          if (!t) {
-            btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg><span>${esc(formatDuration(minutes))}</span>`;
-            if (resetBtn) resetBtn.classList.add('hidden');
-          } else if (t.status === 'running') {
-            btn.classList.add('running');
-            btn.innerHTML = `<span>⏸ ${esc(formatCountdown(t.remainingMs))}</span>`;
-            if (resetBtn) resetBtn.classList.remove('hidden');
-          } else if (t.status === 'paused') {
-            btn.classList.add('paused');
-            btn.innerHTML = `<span>▶ ${esc(formatCountdown(t.remainingMs))}</span>`;
-            if (resetBtn) resetBtn.classList.remove('hidden');
-          } else if (t.status === 'done') {
-            btn.classList.add('done');
-            btn.innerHTML = `<span>✓ Gotowe! Od nowa</span>`;
-            if (resetBtn) resetBtn.classList.remove('hidden');
-          }
-        });
-      }
-
-      function renderTimersDock() {
-        const list = Object.values(state.timers);
-        const hasTimers = list.length > 0;
-        elGalleryView.classList.toggle('has-timers', hasTimers);
-        elDetailView.classList.toggle('has-timers', hasTimers);
-
-        if (!hasTimers) {
-          elTimersDock.innerHTML = '';
-          return;
-        }
-
-        elTimersDock.innerHTML = list
-          .map((t) => {
-            const isDone = t.status === 'done';
-            const toggleLabel = isDone ? 'Od nowa' : t.status === 'running' ? 'Pauza' : 'Wznów';
-            const timeLabel = isDone ? 'Czas minął!' : formatCountdown(t.remainingMs);
-            return `
-              <div class="timer-toast${isDone ? ' done' : ''}" data-dock-key="${esc(t.key)}">
-                <div class="timer-toast-info">
-                  <div class="timer-toast-title">${esc(t.recipeTitle)} · Krok ${t.stepIdx + 1}</div>
-                  <div class="timer-toast-time">${esc(timeLabel)}</div>
-                </div>
-                <button type="button" class="timer-toast-action" data-dock-toggle="${esc(t.key)}">${toggleLabel}</button>
-                <button type="button" class="timer-toast-dismiss" data-dock-dismiss="${esc(t.key)}" aria-label="Zamknij minutnik">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                    <line x1="18" y1="6" x2="6" y2="18"/>
-                    <line x1="6" y1="6" x2="18" y2="18"/>
-                  </svg>
-                </button>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
       // ---------- Recipe Detail Rendering ----------
       function renderRecipeDetail(recipe) {
         if (!recipe) {
@@ -1858,20 +1525,11 @@
         const stepsHtml = (recipe.steps || [])
           .map((step, idx) => {
             const isDone = !!checks.steps[idx];
-            const hasTimer = step.timerMinutes && Number(step.timerMinutes) > 0;
             return `
               <li class="step-card${isDone ? ' completed' : ''}" data-step-idx="${idx}">
                 <div class="step-num" aria-hidden="true">${idx + 1}</div>
                 <div class="step-body">
                   <p class="step-text">${esc(step.text)}</p>
-                  ${
-                    hasTimer
-                      ? `<div class="step-timer-row">
-                          <button type="button" class="timer-btn" data-timer-step="${idx}" data-timer-minutes="${esc(step.timerMinutes)}"></button>
-                          <button type="button" class="timer-reset-btn hidden" data-timer-reset="${idx}">Resetuj</button>
-                        </div>`
-                      : ''
-                  }
                 </div>
               </li>
             `;
@@ -1925,7 +1583,6 @@
 
         updateScaleUI(recipe);
         updateWakeButtonUI();
-        updateTimerButtonsInDOM();
       }
 
       function updateScaleUI(recipe) {
@@ -2124,26 +1781,6 @@
           return;
         }
 
-        // Timer reset button (stop propagation before step toggle)
-        const resetTimerBtn = event.target.closest('[data-timer-reset]');
-        if (resetTimerBtn) {
-          event.stopPropagation();
-          resetStepTimer(recipe.id, Number(resetTimerBtn.dataset.timerReset));
-          return;
-        }
-
-        // Timer start/pause/restart button
-        const timerBtn = event.target.closest('[data-timer-step]');
-        if (timerBtn) {
-          event.stopPropagation();
-          toggleStepTimer(
-            recipe,
-            Number(timerBtn.dataset.timerStep),
-            Number(timerBtn.dataset.timerMinutes)
-          );
-          return;
-        }
-
         // Step complete toggle
         const stepCard = event.target.closest('.step-card');
         if (stepCard) {
@@ -2157,38 +1794,6 @@
         }
       });
 
-      elTimersDock.addEventListener('click', (event) => {
-        const dismissBtn = event.target.closest('[data-dock-dismiss]');
-        if (dismissBtn) {
-          delete state.timers[dismissBtn.dataset.dockDismiss];
-          updateTimerButtonsInDOM();
-          renderTimersDock();
-          return;
-        }
-
-        const toggleBtn = event.target.closest('[data-dock-toggle]');
-        if (toggleBtn) {
-          const t = state.timers[toggleBtn.dataset.dockToggle];
-          if (!t) return;
-          ensureAudioContext();
-          if (t.status === 'done') {
-            t.remainingMs = t.durationMs;
-            t.targetTime = Date.now() + t.durationMs;
-            t.status = 'running';
-          } else if (t.status === 'running') {
-            t.remainingMs = Math.max(0, t.targetTime - Date.now());
-            t.targetTime = null;
-            t.status = 'paused';
-          } else {
-            t.targetTime = Date.now() + t.remainingMs;
-            t.status = 'running';
-          }
-          startTimerTick();
-          updateTimerButtonsInDOM();
-          renderTimersDock();
-        }
-      });
-
       window.addEventListener('hashchange', applyRoute);
 
       document.addEventListener('visibilitychange', () => {
@@ -2199,8 +1804,6 @@
           if (navigator.onLine) {
             requestCatalogSync();
           }
-          updateTimerButtonsInDOM();
-          renderTimersDock();
         }
       });
 
@@ -2230,13 +1833,15 @@
             state.recipes = data;
           }
           state.loaded = true;
-          if (state.syncState === 'syncing') {
+          if (!window.isSecureContext || !('serviceWorker' in navigator)) {
+            setSyncState('insecure');
+          } else if (state.swReady && state.syncState === 'syncing') {
             setSyncState(navigator.onLine ? 'ready' : 'offline');
           }
         } catch (_err) {
           state.loaded = true;
           if (state.syncState !== 'updated') {
-            setSyncState('offline');
+            setSyncState(!window.isSecureContext || !('serviceWorker' in navigator) ? 'insecure' : 'offline');
           }
         }
 
@@ -2251,7 +1856,10 @@
       }
 
       function registerServiceWorker() {
-        if (!('serviceWorker' in navigator)) return;
+        if (!window.isSecureContext || !('serviceWorker' in navigator)) {
+          setSyncState('insecure');
+          return;
+        }
 
         navigator.serviceWorker.addEventListener('message', (event) => {
           const msg = event.data;
@@ -2260,6 +1868,7 @@
             state.pendingReload = true;
             setSyncState('updated');
           } else if (msg.type === 'OFFLINE_READY' || msg.type === 'THUMBNAILS_SYNCED') {
+            state.swReady = true;
             if (!state.pendingReload && state.syncState !== 'updated') {
               setSyncState(navigator.onLine ? 'ready' : 'offline');
             }
@@ -2285,9 +1894,14 @@
                 }
               });
             });
+
+            await navigator.serviceWorker.ready;
+            state.swReady = true;
+            if (!state.pendingReload && state.syncState !== 'updated') {
+              setSyncState(navigator.onLine ? 'ready' : 'offline');
+            }
           } catch (_err) {
-            // SW registration unavailable (e.g. non-HTTPS non-localhost origin)
-            if (!navigator.onLine) setSyncState('offline');
+            setSyncState(navigator.onLine ? 'insecure' : 'offline');
           }
         });
       }

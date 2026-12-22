@@ -235,7 +235,6 @@ class Step(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     text: str
-    timerMinutes: int | float | None = None
 
     @field_validator("text", mode="before")
     @classmethod
@@ -246,18 +245,6 @@ class Step(BaseModel):
         if not text:
             raise ValueError("Step text cannot be empty")
         return text
-
-    @field_validator("timerMinutes", mode="before")
-    @classmethod
-    def _norm_timer(cls, v: Any) -> int | float | None:
-        if v is None or v == "":
-            return None
-        if isinstance(v, bool):
-            raise ValueError("timerMinutes cannot be a boolean")
-        val = float(v)
-        if val <= 0:
-            return None
-        return _clean_number(val)
 
 
 class ExtractedRecipe(BaseModel):
@@ -441,10 +428,9 @@ def build_vlm_json_schema() -> dict[str, Any]:
                 "items": {
                     "type": "object",
                     "additionalProperties": False,
-                    "required": ["text", "timerMinutes"],
+                    "required": ["text"],
                     "properties": {
                         "text": {"type": "string"},
-                        "timerMinutes": nullable_number,
                     },
                 },
             },
@@ -475,11 +461,9 @@ def build_system_prompt() -> str:
         "Keep true ranges like \"1-2\" as strings.\n"
         "6. In step text, if an oven or cooking temperature is given in °F, write °C followed by "
         "the original in parentheses, e.g. \"190°C (375°F)\".\n"
-        "7. Extract `timerMinutes` on any step that specifies a wait, bake, simmer, rest, chill, "
-        "or cook duration (use null when a step has no timer). Do not invent durations.\n"
-        "8. Put qualifiers like \"sifted\", \"room temperature\", \"finely chopped\", or "
+        "7. Put qualifiers like \"sifted\", \"room temperature\", \"finely chopped\", or "
         "\"divided\" in `notes` rather than cluttering `item`.\n"
-        "9. Output ONLY valid JSON — no markdown, no commentary."
+        "8. Output ONLY valid JSON — no markdown, no commentary."
     )
 
 

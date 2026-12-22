@@ -49,8 +49,8 @@ def _make_valid_vlm_recipe(title: str = "Lemon Pasta", categories: list[str] | N
             },
         ],
         "steps": [
-            {"text": "Boil salted water and cook the pasta until al dente.", "timerMinutes": 9},
-            {"text": "Toss with lemon zest, juice, and a splash of pasta water.", "timerMinutes": None},
+            {"text": "Boil salted water and cook the pasta until al dente."},
+            {"text": "Toss with lemon zest, juice, and a splash of pasta water."},
         ],
     }
 
@@ -116,6 +116,11 @@ def test_ingredient_dedupes_redundant_original_unit() -> None:
     assert converted.amount == 225
     assert converted.originalAmount == 1
     assert converted.originalUnit == "cup"
+
+
+def test_step_ignores_removed_timer_minutes_field() -> None:
+    step = ingest.Step.model_validate({"text": "Mix well", "timerMinutes": 5})
+    assert step.model_dump() == {"text": "Mix well"}
 
 
 def test_extracted_recipe_rejects_invalid_category() -> None:

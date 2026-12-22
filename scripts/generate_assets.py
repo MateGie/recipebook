@@ -488,27 +488,21 @@ def build_sample_recipes() -> list[dict]:
             steps=[
                 {
                     "text": "Melt the butter in a light-colored saucepan over medium heat, swirling occasionally, until it foams and smells nutty with deep amber milk solids.",
-                    "timerMinutes": 5,
                 },
                 {
                     "text": "Transfer the brown butter to a large heatproof bowl and let it cool slightly until warm rather than hot.",
-                    "timerMinutes": 10,
                 },
                 {
                     "text": "Whisk in the brown sugar and granulated sugar until glossy, then whisk in the eggs one at a time followed by the vanilla extract.",
-                    "timerMinutes": None,
                 },
                 {
                     "text": "Fold in the flour, baking soda, and salt until a few streaks remain, then fold in the chocolate chunks. Chill the dough if you prefer thicker cookies.",
-                    "timerMinutes": 30,
                 },
                 {
                     "text": "Preheat the oven to 175°C (350°F) and line two baking sheets with parchment paper. Scoop 3-tablespoon mounds spaced 5 cm apart.",
-                    "timerMinutes": None,
                 },
                 {
                     "text": "Bake until the edges are crisp and golden brown while the centers look slightly soft. Finish immediately with flaky sea salt.",
-                    "timerMinutes": 11,
                 },
             ],
         ),
@@ -593,27 +587,21 @@ def build_sample_recipes() -> list[dict]:
             steps=[
                 {
                     "text": "W szerokim garnku rozgrzej tłuszcz i na małym ogniu zeszklij drobno posiekaną cebulę ze szczyptą soli, często mieszając.",
-                    "timerMinutes": 10,
                 },
                 {
                     "text": "Dodaj czosnek, pokrojoną paprykę i pomidora. Duś razem, aż warzywa zmiękną i utworzą gęstą bazę.",
-                    "timerMinutes": 5,
                 },
                 {
                     "text": "Zdejmij garnek z ognia, wsyp słodką paprykę i dokładnie wymieszaj, żeby się nie przypaliła. Natychmiast wlej część bulionu.",
-                    "timerMinutes": None,
                 },
                 {
                     "text": "Włóż posolone udka kurczaka, dolej resztę bulionu, przykryj i duś na małym ogniu do pełnej miękkości mięsa.",
-                    "timerMinutes": 35,
                 },
                 {
                     "text": "Wyjmij mięso na talerz. Śmietanę wymieszaj z mąką na gładko, zahartuj kilkoma łyżkami gorącego sosu, wlej do garnka i zagotuj, aż sos zgęstnieje.",
-                    "timerMinutes": 3,
                 },
                 {
                     "text": "Włóż kurczaka z powrotem do sosu, posyp świeżą natką pietruszki i podawaj na gorąco z kluskami kładzionymi.",
-                    "timerMinutes": None,
                 },
             ],
         ),
@@ -696,23 +684,18 @@ def build_sample_recipes() -> list[dict]:
             steps=[
                 {
                     "text": "Rozgrzej piekarnik do 200°C (400°F). Na blasze wymieszaj połówki pomidorów, ćwiartki cebuli i ząbki czosnku z oliwą, solą i pieprzem.",
-                    "timerMinutes": None,
                 },
                 {
                     "text": "Piecz, aż brzegi pomidorów lekko się skarmelizują, a cebula będzie miękka.",
-                    "timerMinutes": 20,
                 },
                 {
                     "text": "Wyciśnij upieczony czosnek z łupin i przełóż wszystkie warzywa razem z sokiem z blachy do blendera. Dodaj bulion warzywny oraz świeżą bazylię.",
-                    "timerMinutes": None,
                 },
                 {
                     "text": "Zblenduj na idealnie gładki krem, a następnie podgrzej delikatnie w garnku i dopraw do smaku.",
-                    "timerMinutes": 5,
                 },
                 {
                     "text": "Nalej do ciepłych misek, wykończ kleksem śmietanki lub odrobiną oliwy i podawaj z chrupiącymi grzankami.",
-                    "timerMinutes": None,
                 },
             ],
         ),

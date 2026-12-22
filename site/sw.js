@@ -1,7 +1,7 @@
 /* Recipe Book Service Worker — offline-first split caching & eager WebP precaching */
 'use strict';
 
-const SHELL_CACHE = 'recipebook-shell-v1';
+const SHELL_CACHE = 'recipebook-shell-v2';
 const DATA_CACHE = 'recipebook-data-v1';
 const IMG_CACHE = 'recipebook-img-v1';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, DATA_CACHE, IMG_CACHE]);
@@ -17,6 +17,17 @@ const SHELL_ASSETS = [
 
 function resolveUrl(relPath) {
   return new URL(relPath, self.registration.scope).href;
+}
+
+// iOS Safari rejects cached responses with `redirected: true` for navigations
+async function cleanResponse(response) {
+  if (!response.redirected) return response;
+  const body = await response.clone().arrayBuffer();
+  return new Response(body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
 }
 
 async function broadcast(message) {
@@ -112,7 +123,17 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const shellCache = await caches.open(SHELL_CACHE);
-      await shellCache.addAll(SHELL_ASSETS.map((asset) => new Request(resolveUrl(asset), { cache: 'no-cache' })));
+      await Promise.all(
+        SHELL_ASSETS.map(async (asset) => {
+          const url = resolveUrl(asset);
+          const response = await fetch(url, { cache: 'no-cache' });
+          if (response.ok) {
+            await shellCache.put(url, await cleanResponse(response));
+          } else {
+            throw new Error(`Failed to cache shell asset ${asset}: HTTP ${response.status}`);
+          }
+        })
+      );
 
       try {
         await refreshCatalog({ notifyUnchanged: false });
@@ -243,7 +264,8 @@ self.addEventListener('fetch', (event) => {
       try {
         const networkResp = await fetch(request);
         if (networkResp.ok) {
-          await shellCache.put(request.url, networkResp.clone());
+          const cleaned = await cleanResponse(networkResp.clone());
+          await shellCache.put(request.url, cleaned);
         }
         return networkResp;
       } catch (_err) {
